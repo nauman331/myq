@@ -1,0 +1,210 @@
+import { pool } from "../config/connectDB.ts";
+import type { IUser } from "../types/index.ts";
+import { sendPasswordResetEmail } from "../utils/mailsender.ts";
+import { signToken } from "../utils/lib.ts";
+import bcrypt from "bcryptjs";
+import type { Request, Response } from 'express';
+
+const generateOTP = (): string => {
+    return Math.floor(100000 + Math.random() * 900000).toString();
+}
+
+const register = async (req: Request, res: Response) => {
+    try {
+        const { username, password, email, phone } = req.body as IUser;
+        if (!username || !password || !email || !phone) {
+            return res.status(400).json({ message: 'Missing required fields' });
+        }
+
+        const [emailRows] = await pool.query('SELECT * FROM users WHERE email = ?', [email]);
+        if (Array.isArray(emailRows) && (emailRows as any[]).length > 0) {
+            return res.status(400).json({ message: 'Email already in use' });
+        }
+
+        const [phoneRows] = await pool.query('SELECT * FROM users WHERE phone = ?', [phone]);
+        if (Array.isArray(phoneRows) && (phoneRows as any[]).length > 0) {
+            return res.status(400).json({ message: 'Phone number already in use' });
+        }
+
+        const hashedPassword = await bcrypt.hash(password, 10);
+        const otp = generateOTP();
+        const otpExpiry = new Date(Date.now() + 15 * 60000); // 15 minutes
+
+        await sendPasswordResetEmail(email, otp);
+
+        await pool.query(
+            'INSERT INTO users (username, email, password, phone, role, isVerified, otp, otpExpiry) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+            [username, email, hashedPassword, phone, 'customer', 0, otp, otpExpiry]
+        );
+
+        return res.status(200).json({ message: 'Register successful. Please check your email for OTP' });
+    } catch (error) {
+        console.error('Register error:', error);
+        return res.status(500).json({ message: 'Register failed' });
+    }
+}
+
+const verifyEmail = async (req: Request, res: Response) => {
+    try {
+        const { email, otp } = req.body as IUser & { otp: string };
+        if (!email || !otp) {
+            return res.status(400).json({ message: 'Missing required fields' });
+        }
+
+        const [rows] = await pool.query('SELECT * FROM users WHERE email = ?', [email]);
+        const user = Array.isArray(rows) && (rows as any[]).length > 0 ? (rows as any[])[0] : null;
+
+        if (!user) {
+            return res.status(400).json({ message: 'Invalid OTP or email' });
+        }
+        if (!user.otp) {
+            return res.status(400).json({ message: 'No verification OTP found' });
+        }
+        if (!user.otpExpiry || new Date(user.otpExpiry) < new Date()) {
+            return res.status(400).json({ message: 'OTP has expired! Request a new one' });
+        }
+        if (user.otp !== otp) {
+            return res.status(400).json({ message: 'Invalid OTP' });
+        }
+
+        await pool.query('UPDATE users SET isVerified = ?, otp = NULL, otpExpiry = NULL WHERE id = ?', [1, user.id]);
+
+        return res.status(200).json({ message: 'Email verified successfully' });
+    } catch (error) {
+        console.error('Verify email error:', error);
+        return res.status(500).json({ message: 'Email verification failed' });
+    }
+}
+
+const login = async (req: Request, res: Response) => {
+    try {
+        const { email, password } = req.body as IUser;
+        if (!email || !password) {
+            return res.status(400).json({ message: 'Missing required fields' });
+        }
+
+        const [rows] = await pool.query('SELECT * FROM users WHERE email = ?', [email]);
+        const user = Array.isArray(rows) && (rows as any[]).length > 0 ? (rows as any[])[0] : null;
+
+        if (!user) {
+            return res.status(401).json({ message: 'Email Not registered' });
+        }
+
+        const isPasswordValid = await bcrypt.compare(password, user.password);
+        if (!isPasswordValid) {
+            return res.status(401).json({ message: 'Invalid password' });
+        }
+        if (!user.isVerified) {
+            return res.status(403).json({ message: 'Email not verified' });
+        }
+
+        const token = signToken({ userId: user.id.toString(), role: user.role });
+        return res.status(200).json({ token, userId: user.id, role: user.role, isOk: true });
+    } catch (error) {
+        console.error('Login error:', error);
+        return res.status(500).json({ message: 'Login failed' });
+    }
+}
+
+const resendVerificationEmail = async (req: Request, res: Response) => {
+    try {
+        const { email } = req.body as IUser;
+        if (!email) {
+            return res.status(400).json({ message: 'Missing required fields' });
+        }
+
+        const [rows] = await pool.query('SELECT * FROM users WHERE email = ?', [email]);
+        const user = Array.isArray(rows) && (rows as any[]).length > 0 ? (rows as any[])[0] : null;
+
+        if (!user) {
+            return res.status(401).json({ message: 'Email Not registered' });
+        }
+
+        const otp = generateOTP();
+        const otpExpiry = new Date(Date.now() + 15 * 60000); // 15 minutes
+
+        await pool.query('UPDATE users SET otp = ?, otpExpiry = ? WHERE id = ?', [otp, otpExpiry, user.id]);
+
+        await sendPasswordResetEmail(email, otp);
+        return res.status(200).json({ message: 'Verification OTP resent successfully' });
+    } catch (error) {
+        console.error('Resend verification error:', error);
+        return res.status(500).json({ message: 'Resending verification OTP failed' });
+    }
+}
+
+const getMe = async (req: Request, res: Response) => {
+    try {
+        const user = (req as any).user;
+        if (!user) {
+            return res.status(401).json({ message: 'Unauthorized' });
+        }
+
+        const [rows] = await pool.query('SELECT * FROM users WHERE id = ?', [user.userId]);
+        const userData = Array.isArray(rows) && (rows as any[]).length > 0 ? (rows as any[])[0] : null;
+
+        if (!userData) {
+            return res.status(404).json({ message: 'User not found' });
+        }
+
+        return res.status(200).json({ user: userData });
+    } catch (error) {
+        console.error('Get me error:', error);
+        return res.status(500).json({ message: 'Failed to fetch user data' });
+    }
+}
+
+const deleteMe = async (req: Request, res: Response) => {
+    try {
+        const user = (req as any).user;
+        if (!user) {
+            return res.status(401).json({ message: 'Unauthorized' });
+        }
+
+        await pool.query('DELETE FROM users WHERE id = ?', [user.userId]);
+        return res.status(200).json({ message: 'User deleted successfully' });
+    } catch (error) {
+        console.error('Delete me error:', error);
+        return res.status(500).json({ message: 'Failed to delete user' });
+    }
+}
+
+const resetPassword = async (req: Request, res: Response) => {
+    try {
+        const { email, password, otp } = req.body as IUser & { otp: string };
+        if (!email || !password || !otp) {
+            return res.status(400).json({ message: 'Missing required fields' });
+        }
+
+        const [rows] = await pool.query('SELECT * FROM users WHERE email = ?', [email]);
+        const user = Array.isArray(rows) && (rows as any[]).length > 0 ? (rows as any[])[0] : null;
+        if (!user) {
+            return res.status(404).json({ message: 'User not found' });
+        }
+        if (user.otp !== otp) {
+            return res.status(400).json({ message: 'Invalid OTP' });
+        }
+        if (!user.otpExpiry || new Date(user.otpExpiry) < new Date()) {
+            return res.status(400).json({ message: 'OTP has expired! Request a new one' });
+        }
+        const hashedPassword = await bcrypt.hash(password, 10);
+        await pool.query('UPDATE users SET password = ?, otp = NULL, otpExpiry = NULL WHERE id = ?', [hashedPassword, user.id]);
+
+        return res.status(200).json({ message: 'Password reset successfully' });
+
+    } catch (error) {
+        console.error('Reset password error:', error);
+        return res.status(500).json({ message: 'Failed to reset password' });
+    }
+}
+
+const doGoogleLogin = async (req: Request, res: Response) => {
+    try {
+        return res.status(501).json({ message: 'Google login not implemented yet' });
+    } catch (error) {
+        console.error('Google login error:', error);
+        return res.status(500).json({ message: 'Google login failed' });
+    }
+}
+
+export { register, login, verifyEmail, resendVerificationEmail, getMe, deleteMe, resetPassword, doGoogleLogin };
