@@ -14,9 +14,9 @@ import Voice, {
 } from '@react-native-voice/voice';
 
 const VoiceCapture = () => {
-  const [results, setResults] = useState([]);
-  const [isListening, setIsListening] = useState(false);
-  const [error, setError] = useState('');
+  const [results, setResults] = useState<string[]>([]);
+  const [isListening, setIsListening] = useState<boolean>(false);
+  const [error, setError] = useState<string>('');
 
   useEffect(() => {
     // Request permissions on Android
@@ -78,7 +78,7 @@ const VoiceCapture = () => {
     setError('');
     setIsListening(true);
     try {
-      await Voice.start('en-US'); // Specify the language
+      await Voice.start('en-US');
     } catch (e) {
       console.error(e);
       setError('Failed to start voice recognition');

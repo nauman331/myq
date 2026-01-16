@@ -237,8 +237,8 @@ const Home = () => {
       <Text style={styles.title}>AI Golf Coach</Text>
       {isConnected && <Text style={styles.infoText}>● Session Active</Text>}
       <VoiceCapture />
-      {/* Avatar Video Display */}
-      <View style={styles.videoContainer}>
+
+      {/* <View style={styles.videoContainer}>
         {videoTrack ? (
           <VideoView
             style={styles.video}
@@ -260,7 +260,7 @@ const Home = () => {
             </Text>
           </View>
         )}
-      </View>
+      </View> */}
     </View>
   );
 };
