@@ -176,3 +176,5 @@
 23460	28743	1768545973353457989	rnsvg_autolinked_build/CMakeFiles/react_codegen_rnsvg.dir/Users/test/Documents/myq/frontend/node_modules/react-native-svg/android/build/generated/source/codegen/jni/react/renderer/components/rnsvg/Props.cpp.o	c544e194b9448620
 28743	28807	1768545973436325061	/Users/test/Documents/myq/frontend/android/app/build/intermediates/cxx/Debug/411g476n/obj/x86/libreact_codegen_rnsvg.so	1bf9eefe6dd2575b
 28807	28967	1768545973571884756	/Users/test/Documents/myq/frontend/android/app/build/intermediates/cxx/Debug/411g476n/obj/x86/libappmodules.so	7b0094bfecbc3cd0
+0	10	0	/Users/test/Documents/myq/frontend/android/app/.cxx/Debug/411g476n/x86/CMakeFiles/cmake.verify_globs	b59f2f237153bd51
+0	38	0	clean	4c4332b56b7f038f
