@@ -174,3 +174,5 @@
 25688	27957	1768545909159205537	rnworklets_autolinked_build/CMakeFiles/react_codegen_rnworklets.dir/react/renderer/components/rnworklets/ShadowNodes.cpp.o	3cb7b35f3d73343a
 26273	28090	1768545909287718147	rnworklets_autolinked_build/CMakeFiles/react_codegen_rnworklets.dir/rnworklets-generated.cpp.o	61d78f8216b00fc
 23253	28623	1768545909801662257	rnsvg_autolinked_build/CMakeFiles/react_codegen_rnsvg.dir/Users/test/Documents/myq/frontend/node_modules/react-native-svg/android/build/generated/source/codegen/jni/react/renderer/components/rnsvg/Props.cpp.o	8f37badcd9762da0
+28624	28691	1768545909885218143	/Users/test/Documents/myq/frontend/android/app/build/intermediates/cxx/Debug/411g476n/obj/arm64-v8a/libreact_codegen_rnsvg.so	1e78e98d18dde8a5
+28691	28815	1768545909986211934	/Users/test/Documents/myq/frontend/android/app/build/intermediates/cxx/Debug/411g476n/obj/arm64-v8a/libappmodules.so	36ac9f41b52c1931
