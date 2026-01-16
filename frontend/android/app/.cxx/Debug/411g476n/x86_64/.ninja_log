@@ -93,3 +93,5 @@
 8	3069	1768376073891275641	rnasyncstorage_autolinked_build/CMakeFiles/react_codegen_rnasyncstorage.dir/react/renderer/components/rnasyncstorage/ShadowNodes.cpp.o	f1534e0b91b7d4e7
 23234	26643	1768376097458199783	rnsvg_autolinked_build/CMakeFiles/react_codegen_rnsvg.dir/Users/test/Documents/myq/frontend/node_modules/react-native-svg/android/build/generated/source/codegen/jni/react/renderer/components/rnsvg/EventEmitters.cpp.o	75cb1e13b444b464
 0	9	0	/Users/test/Documents/myq/frontend/android/app/.cxx/Debug/411g476n/x86_64/CMakeFiles/cmake.verify_globs	76e6d20b5b513b4c
+0	10	0	/Users/test/Documents/myq/frontend/android/app/.cxx/Debug/411g476n/x86_64/CMakeFiles/cmake.verify_globs	76e6d20b5b513b4c
+0	12	0	clean	4c4332b56b7f038f
