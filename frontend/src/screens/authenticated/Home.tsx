@@ -238,7 +238,7 @@ const Home = () => {
       {isConnected && <Text style={styles.infoText}>● Session Active</Text>}
       <VoiceCapture />
 
-      {/* <View style={styles.videoContainer}>
+      <View style={styles.videoContainer}>
         {videoTrack ? (
           <VideoView
             style={styles.video}
@@ -260,7 +260,7 @@ const Home = () => {
             </Text>
           </View>
         )}
-      </View> */}
+      </View>
     </View>
   );
 };
