@@ -5,7 +5,7 @@ import { avatarID, heygenAPIkey } from '../../utils/exports';
 import { Room, RoomEvent, Track } from 'livekit-client';
 import { VideoView, AudioSession } from '@livekit/react-native';
 import Loading from '../../components/Loading';
-import VoiceCapture from '../../components/VoiceCapture';
+// import VoiceCapture from '../../components/VoiceCapture';
 
 const Home = () => {
   const [isLoadingSession, setIsLoadingSession] = useState<boolean>(false);
@@ -236,7 +236,7 @@ const Home = () => {
     <View style={styles.container}>
       <Text style={styles.title}>AI Golf Coach</Text>
       {isConnected && <Text style={styles.infoText}>● Session Active</Text>}
-      <VoiceCapture />
+      {/* <VoiceCapture /> */}
 
       <View style={styles.videoContainer}>
         {videoTrack ? (
