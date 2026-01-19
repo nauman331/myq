@@ -9,7 +9,6 @@ import VoiceCapture from '../../components/VoiceCapture';
 
 const Home = () => {
   const [isLoadingSession, setIsLoadingSession] = useState<boolean>(false);
-  const [sessionID, setSessionID] = useState<string>('');
   const [isConnected, setIsConnected] = useState<boolean>(false);
   const [videoTrack, setVideoTrack] = useState<any>(null);
 
@@ -96,7 +95,6 @@ const Home = () => {
       }
 
       const { session_id, access_token, url } = createData.data;
-      setSessionID(session_id);
 
       await startAvatarSession(session_id);
       await connectToLiveKit(url, access_token, session_id);
@@ -221,7 +219,7 @@ const Home = () => {
         },
         body: JSON.stringify({
           session_id: session_id,
-          text: "Hello! Welcome to MyQ Golf Academy. I'm your AI golf coach, here to help you improve your game.",
+          text: "Hello! Welcome to MyQ Golf Academy. I'm your AI golf coach, here to help you improve your game. Please say 'open camera' or 'I am ready' to start recording' when you are ready.",
         }),
       });
 
@@ -237,7 +235,6 @@ const Home = () => {
       <Text style={styles.title}>AI Golf Coach</Text>
       {isConnected && <Text style={styles.infoText}>● Session Active</Text>}
       <VoiceCapture />
-
       <View style={styles.videoContainer}>
         {videoTrack ? (
           <VideoView

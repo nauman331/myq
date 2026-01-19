@@ -11,31 +11,52 @@ import {
 import Voice, {
   SpeechResultsEvent,
   SpeechErrorEvent,
-} from '@react-native-voice/voice';
+} from '@react-native-community/voice';
+import { useNavigation } from '@react-navigation/native';
 
-const VoiceCapture = () => {
+const VoiceCapture: React.FC = () => {
+  const navigation = useNavigation();
   const [results, setResults] = useState<string[]>([]);
   const [isListening, setIsListening] = useState<boolean>(false);
   const [error, setError] = useState<string>('');
+  const [isInitialized, setIsInitialized] = useState<boolean>(false);
 
   useEffect(() => {
-    // Request permissions on Android
-    if (Platform.OS === 'android') {
-      requestPermissions();
-    }
-
-    // Initialize event handlers
-    Voice.onSpeechResults = onSpeechResults;
-    Voice.onSpeechError = onSpeechError;
-    Voice.onSpeechEnd = onSpeechEndHandler;
+    initializeVoice();
 
     return () => {
-      // Remove event handlers on component unmount
       Voice.destroy().catch(err => console.log(err));
     };
   }, []);
 
-  const requestPermissions = async () => {
+  const initializeVoice = async () => {
+    try {
+      if (Platform.OS === 'android') {
+        const permissionGranted = await requestPermissions();
+        if (!permissionGranted) {
+          setError('Microphone permission is required');
+          return;
+        }
+      }
+
+      // Set up event listeners
+      Voice.onSpeechResults = onSpeechResults;
+      Voice.onSpeechError = onSpeechError;
+      Voice.onSpeechEnd = onSpeechEndHandler;
+      Voice.onSpeechStart = () => {
+        console.log('Speech started');
+        setIsListening(true);
+      };
+
+      console.log('Voice module initialized');
+      setIsInitialized(true);
+    } catch (err) {
+      console.error('Voice initialization error:', err);
+      setError('Voice recognition not available on this device');
+    }
+  };
+
+  const requestPermissions = async (): Promise<boolean> => {
     if (Platform.OS === 'android') {
       try {
         const granted = await PermissionsAndroid.request(
@@ -51,11 +72,15 @@ const VoiceCapture = () => {
         );
         if (granted !== PermissionsAndroid.RESULTS.GRANTED) {
           setError('Microphone permission denied');
+          return false;
         }
+        return true;
       } catch (err) {
         console.error('Permission error:', err);
+        return false;
       }
     }
+    return true;
   };
 
   const onSpeechResults = (e: SpeechResultsEvent) => {
@@ -75,15 +100,41 @@ const VoiceCapture = () => {
   };
 
   const startListening = async () => {
+    if (!isInitialized) {
+      setError('Voice recognition is not initialized yet');
+      return;
+    }
+
     setResults([]);
     setError('');
-    setIsListening(true);
+
     try {
-      const res = await Voice.start('en-US');
-      console.log('Voice start result:', res);
-    } catch (e) {
-      console.error(e);
-      setError('Failed to start voice recognition');
+      try {
+        await Voice.stop();
+      } catch (stopErr) {
+        console.log('Stop error (expected if not running):', stopErr);
+      }
+
+      try {
+        await Voice.cancel();
+      } catch (cancelErr) {
+        console.log('Cancel error (expected if not running):', cancelErr);
+      }
+
+      await new Promise(resolve => setTimeout(resolve, 100));
+
+      await Voice.start('en-US');
+      console.log('Voice recognition started');
+      setIsListening(true);
+    } catch (e: any) {
+      console.error('Start listening error:', e);
+      const errorMsg = e?.message || String(e);
+
+      if (errorMsg.includes('null')) {
+        setError('Voice module not available. Please restart the app.');
+      } else {
+        setError(`Failed to start: ${errorMsg}`);
+      }
       setIsListening(false);
     }
   };
@@ -103,11 +154,22 @@ const VoiceCapture = () => {
         <Text style={styles.title}>Voice Recognition</Text>
         <TouchableOpacity
           onPress={isListening ? stopListening : startListening}
-          style={styles.button}
+          style={[styles.button, !isInitialized && styles.buttonDisabled]}
+          disabled={!isInitialized}
         >
           <Text style={styles.buttonText}>
-            {isListening ? 'Stop Listening' : 'Start Listening'}
+            {!isInitialized
+              ? 'Initializing...'
+              : isListening
+                ? 'Stop Listening'
+                : 'Start Listening'}
           </Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={() => navigation.navigate('Camera' as never)}
+          style={[styles.button, styles.cameraButton]}
+        >
+          <Text style={styles.buttonText}>Record Golf Swing (10s)</Text>
         </TouchableOpacity>
         {results.length > 0 && (
           <View style={styles.resultsContainer}>
@@ -148,9 +210,16 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     marginBottom: 20,
   },
+  cameraButton: {
+    backgroundColor: '#10b981',
+  },
   buttonText: {
     color: '#fff',
     fontSize: 18,
+  },
+  buttonDisabled: {
+    backgroundColor: '#ccc',
+    opacity: 0.6,
   },
   resultsContainer: {
     marginTop: 20,
