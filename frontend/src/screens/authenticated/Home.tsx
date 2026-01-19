@@ -11,8 +11,11 @@ const Home = () => {
   const [isLoadingSession, setIsLoadingSession] = useState<boolean>(false);
   const [isConnected, setIsConnected] = useState<boolean>(false);
   const [videoTrack, setVideoTrack] = useState<any>(null);
+  const [isAvatarSpeaking, setIsAvatarSpeaking] = useState<boolean>(false);
+  const [canUserSpeak, setCanUserSpeak] = useState<boolean>(false);
 
   const roomRef = useRef<Room | null>(null);
+  const sessionIdRef = useRef<string | null>(null);
 
   useEffect(() => {
     getSessionListAndClose();
@@ -83,6 +86,7 @@ const Home = () => {
             version: 'v2',
             stt_settings: { provider: 'deepgram', confidence: 0.55 },
             activity_idle_timeout: 120,
+            // avatar_id: avatarID,
           }),
         },
       );
@@ -107,6 +111,9 @@ const Home = () => {
 
   const startAvatarSession = async (session_id: string) => {
     try {
+      sessionIdRef.current = session_id;
+      setIsAvatarSpeaking(true);
+
       const response = await fetch(
         `https://api.heygen.com/v1/streaming.start`,
         {
@@ -131,6 +138,7 @@ const Home = () => {
       console.log('Streaming started:', data);
     } catch (error) {
       console.error('Error starting avatar session:', error);
+      setIsAvatarSpeaking(false);
     }
   };
 
@@ -210,6 +218,8 @@ const Home = () => {
   const sendInitialGreeting = async (session_id: string) => {
     try {
       console.log(session_id);
+      setIsAvatarSpeaking(true);
+
       const response = await fetch(`https://api.heygen.com/v1/streaming.task`, {
         method: 'POST',
         headers: {
@@ -219,32 +229,53 @@ const Home = () => {
         },
         body: JSON.stringify({
           session_id: session_id,
-          text: "Hello! Welcome to MyQ Golf Academy. I'm your AI golf coach, here to help you improve your game. Please say 'open camera' or 'I am ready' to start recording' when you are ready.",
+          text: "Hello! Welcome to MyQ Golf Academy. I'm your AI golf coach, here to help you improve your game. Please say 'open camera' or 'I am ready' to start recording when you are ready.",
         }),
       });
 
       const data = await response.json();
       console.log('Initial greeting sent:', data);
+
+      const words =
+        "Hello! Welcome to MyQ Golf Academy. I'm your AI golf coach, here to help you improve your game. Please say 'open camera' or 'I am ready' to start recording when you are ready.".split(
+          ' ',
+        ).length;
+      const estimatedDuration = (words / 150) * 60 * 1000;
+
+      setTimeout(() => {
+        setIsAvatarSpeaking(false);
+        setCanUserSpeak(true);
+        console.log('Avatar finished speaking, user can now speak');
+      }, estimatedDuration + 1000);
     } catch (error) {
       console.error('Error sending initial greeting:', error);
+      setIsAvatarSpeaking(false);
     }
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>AI Golf Coach</Text>
+    <View className="flex-1 bg-[#f5f5f5] p-4">
       {isConnected && <Text style={styles.infoText}>● Session Active</Text>}
-      <VoiceCapture />
-      <View style={styles.videoContainer}>
+      {isAvatarSpeaking && (
+        <Text style={styles.speakingText}>🎙️ Coach is speaking...</Text>
+      )}
+      {canUserSpeak && !isAvatarSpeaking && (
+        <Text style={styles.readyText}>✓ Ready for your command</Text>
+      )}
+      <VoiceCapture
+        shouldListen={canUserSpeak && !isAvatarSpeaking}
+        onListeningChange={listening => console.log('Listening:', listening)}
+      />
+      <View className="w-full h-96 rounded-md overflow-hidden mb-4">
         {videoTrack ? (
           <VideoView
-            style={styles.video}
+            style={{ width: '100%', height: '100%' }}
             videoTrack={videoTrack}
             objectFit="cover"
           />
         ) : (
-          <View style={styles.placeholder}>
-            <Text style={styles.placeholderText}>
+          <View className="flex-1 items-center justify-center">
+            <Text className="text-black text-md text-center py-5">
               {isLoadingSession ? (
                 <Loading />
               ) : isConnected ? (
@@ -263,42 +294,6 @@ const Home = () => {
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#f5f5f5',
-    padding: 16,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: '#1a1a1a',
-    marginBottom: 20,
-    textAlign: 'center',
-  },
-  videoContainer: {
-    width: '100%',
-    height: 400,
-    backgroundColor: '#000',
-    borderRadius: 12,
-    overflow: 'hidden',
-    marginBottom: 24,
-  },
-  video: {
-    width: '100%',
-    height: '100%',
-  },
-  placeholder: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#2a2a2a',
-  },
-  placeholderText: {
-    color: '#fff',
-    fontSize: 16,
-    textAlign: 'center',
-    paddingHorizontal: 20,
-  },
   controls: {
     flexDirection: 'row',
     justifyContent: 'space-around',
@@ -334,6 +329,20 @@ const styles = StyleSheet.create({
   infoTextSmall: {
     fontSize: 12,
     color: '#666',
+  },
+  speakingText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#f59e0b',
+    marginBottom: 8,
+    textAlign: 'center',
+  },
+  readyText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#10b981',
+    marginBottom: 8,
+    textAlign: 'center',
   },
 });
 

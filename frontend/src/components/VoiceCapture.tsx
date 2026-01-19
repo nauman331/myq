@@ -1,20 +1,20 @@
 import React, { useState, useEffect } from 'react';
-import {
-  StyleSheet,
-  Text,
-  View,
-  SafeAreaView,
-  TouchableOpacity,
-  Platform,
-  PermissionsAndroid,
-} from 'react-native';
+import { Text, View, Platform, PermissionsAndroid } from 'react-native';
 import Voice, {
   SpeechResultsEvent,
   SpeechErrorEvent,
-} from '@react-native-community/voice';
+} from '@react-native-voice/voice';
 import { useNavigation } from '@react-navigation/native';
 
-const VoiceCapture: React.FC = () => {
+interface VoiceCaptureProps {
+  shouldListen: boolean;
+  onListeningChange?: (isListening: boolean) => void;
+}
+
+const VoiceCapture: React.FC<VoiceCaptureProps> = ({
+  shouldListen,
+  onListeningChange,
+}) => {
   const navigation = useNavigation();
   const [results, setResults] = useState<string[]>([]);
   const [isListening, setIsListening] = useState<boolean>(false);
@@ -25,12 +25,34 @@ const VoiceCapture: React.FC = () => {
     initializeVoice();
 
     return () => {
-      Voice.destroy().catch(err => console.log(err));
+      stopListening();
+      if (Voice && typeof Voice.destroy === 'function') {
+        Voice.destroy().catch(err => console.log('Destroy error:', err));
+      }
     };
   }, []);
 
+  useEffect(() => {
+    if (shouldListen && isInitialized && !isListening) {
+      startListening();
+    } else if (!shouldListen && isListening) {
+      stopListening();
+    }
+  }, [shouldListen, isInitialized]);
+
   const initializeVoice = async () => {
     try {
+      const hasNativeMethods =
+        Voice && Voice.start && typeof Voice.start === 'function';
+
+      if (!hasNativeMethods) {
+        console.error('Voice native module is not properly loaded');
+        setError(
+          'Voice module not loaded. Please rebuild the app: stop Metro, run "cd android && ./gradlew clean" (Android) or "cd ios && pod install" (iOS), then rebuild.',
+        );
+        return;
+      }
+
       if (Platform.OS === 'android') {
         const permissionGranted = await requestPermissions();
         if (!permissionGranted) {
@@ -39,20 +61,19 @@ const VoiceCapture: React.FC = () => {
         }
       }
 
-      // Set up event listeners
       Voice.onSpeechResults = onSpeechResults;
       Voice.onSpeechError = onSpeechError;
       Voice.onSpeechEnd = onSpeechEndHandler;
       Voice.onSpeechStart = () => {
-        console.log('Speech started');
         setIsListening(true);
+        onListeningChange?.(true);
       };
 
       console.log('Voice module initialized');
       setIsInitialized(true);
     } catch (err) {
       console.error('Voice initialization error:', err);
-      setError('Voice recognition not available on this device');
+      setError('Voice recognition not available. Please rebuild the app.');
     }
   };
 
@@ -87,21 +108,31 @@ const VoiceCapture: React.FC = () => {
     if (e.value) {
       setResults(e.value);
       console.log('Recognized results:', e);
+      const recognizedText = e.value.join(' ').toLowerCase();
+      if (
+        recognizedText.includes('open camera') ||
+        recognizedText.includes('ready')
+      ) {
+        console.log('Trigger phrase detected, navigating to camera...');
+        navigation.navigate('Camera' as never);
+      }
     }
   };
 
   const onSpeechError = (e: SpeechErrorEvent) => {
     setError(JSON.stringify(e.error));
     setIsListening(false);
+    onListeningChange?.(false);
   };
 
   const onSpeechEndHandler = () => {
     setIsListening(false);
+    onListeningChange?.(false);
   };
 
   const startListening = async () => {
     if (!isInitialized) {
-      setError('Voice recognition is not initialized yet');
+      setError('Voice recognition is not initialized. Please rebuild the app.');
       return;
     }
 
@@ -109,20 +140,6 @@ const VoiceCapture: React.FC = () => {
     setError('');
 
     try {
-      try {
-        await Voice.stop();
-      } catch (stopErr) {
-        console.log('Stop error (expected if not running):', stopErr);
-      }
-
-      try {
-        await Voice.cancel();
-      } catch (cancelErr) {
-        console.log('Cancel error (expected if not running):', cancelErr);
-      }
-
-      await new Promise(resolve => setTimeout(resolve, 100));
-
       await Voice.start('en-US');
       console.log('Voice recognition started');
       setIsListening(true);
@@ -130,8 +147,9 @@ const VoiceCapture: React.FC = () => {
       console.error('Start listening error:', e);
       const errorMsg = e?.message || String(e);
 
-      if (errorMsg.includes('null')) {
-        setError('Voice module not available. Please restart the app.');
+      if (errorMsg.includes('null') || errorMsg.includes('Speech')) {
+        setError('Voice module not properly linked. Rebuild required.');
+        setIsInitialized(false);
       } else {
         setError(`Failed to start: ${errorMsg}`);
       }
@@ -140,105 +158,61 @@ const VoiceCapture: React.FC = () => {
   };
 
   const stopListening = async () => {
+    if (!isInitialized) {
+      setIsListening(false);
+      return;
+    }
+
     try {
       await Voice.stop();
       setIsListening(false);
-    } catch (e) {
-      console.error(e);
+    } catch (e: any) {
+      console.error('Stop error:', e);
+      setIsListening(false);
+      if (e?.message?.includes('null')) {
+        setError('Voice module disconnected. Please rebuild the app.');
+        setIsInitialized(false);
+      }
     }
   };
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.content}>
-        <Text style={styles.title}>Voice Recognition</Text>
-        <TouchableOpacity
-          onPress={isListening ? stopListening : startListening}
-          style={[styles.button, !isInitialized && styles.buttonDisabled]}
-          disabled={!isInitialized}
-        >
-          <Text style={styles.buttonText}>
-            {!isInitialized
-              ? 'Initializing...'
-              : isListening
-                ? 'Stop Listening'
-                : 'Start Listening'}
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          onPress={() => navigation.navigate('Camera' as never)}
-          style={[styles.button, styles.cameraButton]}
-        >
-          <Text style={styles.buttonText}>Record Golf Swing (10s)</Text>
-        </TouchableOpacity>
+    <View className="w-full items-center">
+      <View className="items-center p-5 w-full">
+        {shouldListen && isInitialized && (
+          <View className="bg-blue-50 px-6 py-3 rounded-full border-2 border-blue-200">
+            <Text className="text-sm text-blue-700 font-semibold text-center">
+              Say "open camera" or "I am ready"
+            </Text>
+          </View>
+        )}
         {results.length > 0 && (
-          <View style={styles.resultsContainer}>
-            <Text style={styles.resultsTitle}>Recognized Text:</Text>
+          <View className="mt-6 items-center bg-gradient-to-br from-purple-50 to-pink-50 p-5 rounded-2xl border-2 border-purple-200 shadow-md w-full">
+            <Text className="text-lg font-bold mb-3 text-purple-800">
+              💬 You said:
+            </Text>
             {results.map((result, index) => (
-              <Text key={index} style={styles.resultText}>
-                {result}
-              </Text>
+              <View
+                key={index}
+                className="bg-white px-4 py-2 rounded-full mb-2 shadow-sm"
+              >
+                <Text className="text-base text-center text-gray-800 font-medium">
+                  {result}
+                </Text>
+              </View>
             ))}
           </View>
         )}
-        {error ? <Text style={styles.errorText}>Error: {error}</Text> : null}
+        {error ? (
+          <View className="mt-4 bg-red-50 px-5 py-3 rounded-xl border-2 border-red-200">
+            <Text className="text-red-600 text-sm font-semibold text-center">
+              ⚠️ Error: {error}
+            </Text>
+          </View>
+        ) : null}
       </View>
-    </SafeAreaView>
+    </View>
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-  },
-  content: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 20,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    marginBottom: 20,
-  },
-  button: {
-    backgroundColor: '#007AFF',
-    paddingVertical: 12,
-    paddingHorizontal: 24,
-    borderRadius: 8,
-    marginBottom: 20,
-  },
-  cameraButton: {
-    backgroundColor: '#10b981',
-  },
-  buttonText: {
-    color: '#fff',
-    fontSize: 18,
-  },
-  buttonDisabled: {
-    backgroundColor: '#ccc',
-    opacity: 0.6,
-  },
-  resultsContainer: {
-    marginTop: 20,
-    alignItems: 'center',
-  },
-  resultsTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    marginBottom: 10,
-  },
-  resultText: {
-    fontSize: 16,
-    textAlign: 'center',
-    marginVertical: 2,
-  },
-  errorText: {
-    color: 'red',
-    marginTop: 20,
-  },
-});
 
 export default VoiceCapture;

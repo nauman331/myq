@@ -37,6 +37,31 @@ if(NOT "${NEW_GLOB}" STREQUAL "${OLD_GLOB}")
   file(TOUCH_NOCREATE "/Users/test/Documents/myq/frontend/android/app/.cxx/Debug/411g476n/x86_64/CMakeFiles/cmake.verify_globs")
 endif()
 
+# react_codegen_SRCS at /Users/test/Documents/myq/frontend/node_modules/@react-native-voice/voice/android/build/generated/source/codegen/jni/CMakeLists.txt:9 (file)
+file(GLOB NEW_GLOB LIST_DIRECTORIES true "/Users/test/Documents/myq/frontend/node_modules/@react-native-voice/voice/android/build/generated/source/codegen/jni/*.cpp")
+set(OLD_GLOB
+  "/Users/test/Documents/myq/frontend/node_modules/@react-native-voice/voice/android/build/generated/source/codegen/jni/RNVoiceSpec-generated.cpp"
+  )
+if(NOT "${NEW_GLOB}" STREQUAL "${OLD_GLOB}")
+  message("-- GLOB mismatch!")
+  file(TOUCH_NOCREATE "/Users/test/Documents/myq/frontend/android/app/.cxx/Debug/411g476n/x86_64/CMakeFiles/cmake.verify_globs")
+endif()
+
+# react_codegen_SRCS at /Users/test/Documents/myq/frontend/node_modules/@react-native-voice/voice/android/build/generated/source/codegen/jni/CMakeLists.txt:9 (file)
+file(GLOB NEW_GLOB LIST_DIRECTORIES true "/Users/test/Documents/myq/frontend/node_modules/@react-native-voice/voice/android/build/generated/source/codegen/jni/react/renderer/components/RNVoiceSpec/*.cpp")
+set(OLD_GLOB
+  "/Users/test/Documents/myq/frontend/node_modules/@react-native-voice/voice/android/build/generated/source/codegen/jni/react/renderer/components/RNVoiceSpec/ComponentDescriptors.cpp"
+  "/Users/test/Documents/myq/frontend/node_modules/@react-native-voice/voice/android/build/generated/source/codegen/jni/react/renderer/components/RNVoiceSpec/EventEmitters.cpp"
+  "/Users/test/Documents/myq/frontend/node_modules/@react-native-voice/voice/android/build/generated/source/codegen/jni/react/renderer/components/RNVoiceSpec/Props.cpp"
+  "/Users/test/Documents/myq/frontend/node_modules/@react-native-voice/voice/android/build/generated/source/codegen/jni/react/renderer/components/RNVoiceSpec/RNVoiceSpecJSI-generated.cpp"
+  "/Users/test/Documents/myq/frontend/node_modules/@react-native-voice/voice/android/build/generated/source/codegen/jni/react/renderer/components/RNVoiceSpec/ShadowNodes.cpp"
+  "/Users/test/Documents/myq/frontend/node_modules/@react-native-voice/voice/android/build/generated/source/codegen/jni/react/renderer/components/RNVoiceSpec/States.cpp"
+  )
+if(NOT "${NEW_GLOB}" STREQUAL "${OLD_GLOB}")
+  message("-- GLOB mismatch!")
+  file(TOUCH_NOCREATE "/Users/test/Documents/myq/frontend/android/app/.cxx/Debug/411g476n/x86_64/CMakeFiles/cmake.verify_globs")
+endif()
+
 # react_codegen_SRCS at /Users/test/Documents/myq/frontend/node_modules/react-native-gesture-handler/android/build/generated/source/codegen/jni/CMakeLists.txt:9 (file)
 file(GLOB NEW_GLOB LIST_DIRECTORIES true "/Users/test/Documents/myq/frontend/node_modules/react-native-gesture-handler/android/build/generated/source/codegen/jni/*.cpp")
 set(OLD_GLOB

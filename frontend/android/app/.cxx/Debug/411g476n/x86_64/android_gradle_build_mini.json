@@ -1,6 +1,7 @@
 {
   "buildFiles": [
     "/Users/test/Documents/myq/frontend/node_modules/@react-native-async-storage/async-storage/android/build/generated/source/codegen/jni/CMakeLists.txt",
+    "/Users/test/Documents/myq/frontend/node_modules/@react-native-voice/voice/android/build/generated/source/codegen/jni/CMakeLists.txt",
     "/Users/test/Documents/myq/frontend/node_modules/react-native-gesture-handler/android/build/generated/source/codegen/jni/CMakeLists.txt",
     "/Users/test/Documents/myq/frontend/node_modules/react-native-maps/android/src/main/jni/CMakeLists.txt",
     "/Users/test/Documents/myq/frontend/node_modules/react-native-reanimated/android/build/generated/source/codegen/jni/CMakeLists.txt",
@@ -54,6 +55,11 @@
         "/Users/test/.gradle/caches/9.0.0/transforms/cb90c71b3625d5ce3e718628a90b576a/transformed/jetified-react-android-0.82.1-debug/prefab/modules/jsi/libs/android.x86_64/libjsi.so",
         "/Users/test/.gradle/caches/9.0.0/transforms/97c16419c1089f82511cc6150d259292/transformed/jetified-fbjni-0.7.0/prefab/modules/fbjni/libs/android.x86_64/libfbjni.so"
       ]
+    },
+    "react_codegen_RNVoiceSpec::@1709dfcdf84ac6ba7908": {
+      "artifactName": "react_codegen_RNVoiceSpec",
+      "abi": "x86_64",
+      "runtimeFiles": []
     },
     "appmodules::@6890427a1f51a3e7e1df": {
       "artifactName": "appmodules",

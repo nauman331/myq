@@ -4,8 +4,8 @@ import React from 'react';
 const Loading = () => {
   return (
     <View>
-      <ActivityIndicator size="large" color="blue" />
-      <Text className="text-white font-bold text-lg">Loading</Text>
+      <ActivityIndicator size="large" className="text-blue-950" />
+      <Text className="text-blue-950 font-bold text-lg">Loading</Text>
     </View>
   );
 };
