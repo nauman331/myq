@@ -176,24 +176,24 @@ const VoiceCapture: React.FC<VoiceCaptureProps> = ({
   };
 
   return (
-    <View className="w-full items-center">
-      <View className="items-center p-5 w-full">
+    <View className="w-full items-center mb-4">
+      <View className="items-center w-full">
         {shouldListen && isInitialized && (
-          <View className="bg-blue-50 px-6 py-3 rounded-full border-2 border-blue-200">
-            <Text className="text-sm text-blue-700 font-semibold text-center">
-              Say "open camera" or "I am ready"
+          <View className="bg-blue-50 px-6 py-4 rounded-2xl border-2 border-blue-200 mb-4 shadow-sm">
+            <Text className="text-sm text-blue-950 font-semibold text-center">
+              💬 Say "open camera" or "I am ready"
             </Text>
           </View>
         )}
         {results.length > 0 && (
-          <View className="mt-6 items-center bg-gradient-to-br from-purple-50 to-pink-50 p-5 rounded-2xl border-2 border-purple-200 shadow-md w-full">
+          <View className="mt-2 items-center bg-purple-50 p-5 rounded-2xl border-2 border-purple-200 shadow-md w-full">
             <Text className="text-lg font-bold mb-3 text-purple-800">
               💬 You said:
             </Text>
             {results.map((result, index) => (
               <View
                 key={index}
-                className="bg-white px-4 py-2 rounded-full mb-2 shadow-sm"
+                className="bg-white px-5 py-3 rounded-2xl mb-2 shadow-sm border border-purple-100 w-full"
               >
                 <Text className="text-base text-center text-gray-800 font-medium">
                   {result}
@@ -203,9 +203,9 @@ const VoiceCapture: React.FC<VoiceCaptureProps> = ({
           </View>
         )}
         {error ? (
-          <View className="mt-4 bg-red-50 px-5 py-3 rounded-xl border-2 border-red-200">
+          <View className="mt-4 bg-red-50 px-5 py-4 rounded-2xl border-2 border-red-200 shadow-sm">
             <Text className="text-red-600 text-sm font-semibold text-center">
-              ⚠️ Error: {error}
+              ⚠️ {error}
             </Text>
           </View>
         ) : null}

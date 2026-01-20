@@ -1,6 +1,10 @@
 import { View, Text, TouchableOpacity } from 'react-native';
 import React, { useRef, useState, useEffect } from 'react';
-import { Camera, useCameraDevice } from 'react-native-vision-camera';
+import {
+  Camera,
+  useCameraDevice,
+  useCameraPermission,
+} from 'react-native-vision-camera';
 import { useNavigation } from '@react-navigation/native';
 import { openAIAPIKey } from '../../utils/exports';
 
@@ -11,6 +15,33 @@ const CameraScreen = () => {
   const [isRecording, setIsRecording] = useState(false);
   const [countdown, setCountdown] = useState(10);
   const [isCameraInitialized, setIsCameraInitialized] = useState(false);
+  const { hasPermission, requestPermission } = useCameraPermission();
+  const [cameraError, setCameraError] = useState<string | null>(null);
+  const [isCheckingPermission, setIsCheckingPermission] = useState(true);
+
+  useEffect(() => {
+    checkCameraPermission();
+  }, []);
+
+  const checkCameraPermission = async () => {
+    try {
+      setIsCheckingPermission(true);
+      if (hasPermission === false) {
+        const permission = await requestPermission();
+        if (!permission) {
+          setCameraError('Camera permission denied');
+        }
+      }
+    } catch (error: any) {
+      if (error?.message?.includes('restricted')) {
+        setCameraError('Camera is restricted by device policy');
+      } else {
+        setCameraError('Unable to access camera');
+      }
+    } finally {
+      setIsCheckingPermission(false);
+    }
+  };
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
@@ -44,12 +75,18 @@ const CameraScreen = () => {
           },
           onRecordingError: error => {
             console.error('Recording error:', error);
+            if (error?.message?.includes('restricted')) {
+              setCameraError('Camera is restricted by device policy');
+            }
             setIsRecording(false);
           },
         });
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error starting recording:', error);
+      if (error?.message?.includes('restricted')) {
+        setCameraError('Camera is restricted by device policy');
+      }
       setIsRecording(false);
     }
   };
@@ -95,10 +132,33 @@ const CameraScreen = () => {
     }
   };
 
-  if (device == null) {
+  if (isCheckingPermission) {
     return (
       <View className="flex-1 items-center justify-center bg-gray-900">
-        <Text className="text-white text-xl font-bold">📷 No Camera Available</Text>
+        <Text className="text-white text-xl font-bold">Loading camera...</Text>
+      </View>
+    );
+  }
+
+  if (device == null || hasPermission === false || cameraError) {
+    return (
+      <View className="flex-1 items-center justify-center bg-gray-900 px-8">
+        <Text className="text-white text-6xl mb-6">📷</Text>
+        <Text className="text-white text-xl font-bold text-center mb-4">
+          {cameraError || 'Camera Not Available'}
+        </Text>
+        <Text className="text-gray-400 text-base text-center mb-8">
+          {cameraError?.includes('restricted')
+            ? 'Your device administrator has restricted camera access. Please contact your IT department for assistance.'
+            : 'Please check your device settings and ensure camera permissions are enabled.'}
+        </Text>
+        <TouchableOpacity
+          className="bg-blue-500 px-8 py-4 rounded-2xl shadow-lg active:scale-95"
+          onPress={() => navigation.goBack()}
+          activeOpacity={0.8}
+        >
+          <Text className="text-white text-lg font-bold">Go Back</Text>
+        </TouchableOpacity>
       </View>
     );
   }
@@ -107,18 +167,27 @@ const CameraScreen = () => {
     <View className="flex-1 bg-black">
       <Camera
         ref={cameraRef}
-        className="absolute top-0 left-0 right-0 bottom-0"
+        style={{ flex: 1 }}
         device={device}
         isActive={true}
         video={true}
         onInitialized={() => setIsCameraInitialized(true)}
+        onError={error => {
+          console.error('Camera error:', error);
+          if (error?.message?.includes('restricted')) {
+            setCameraError('Camera is restricted by device policy');
+          }
+        }}
       />
 
       {isRecording && (
         <View className="absolute top-24 self-center">
-          <View className="bg-gradient-to-br from-red-500 to-red-600 px-10 py-6 rounded-full shadow-2xl border-4 border-white/30">
-            <Text className="text-white text-6xl font-black tracking-wider">
-              {countdown}s
+          <View className="bg-red-500 px-12 py-8 rounded-3xl shadow-2xl border-4 border-white/40">
+            <Text className="text-white text-7xl font-black tracking-wider text-center">
+              {countdown}
+            </Text>
+            <Text className="text-white text-sm font-semibold text-center mt-1">
+              seconds
             </Text>
           </View>
         </View>
@@ -127,26 +196,33 @@ const CameraScreen = () => {
       <View className="absolute bottom-20 left-0 right-0 flex-row justify-center items-center gap-4 px-5">
         {isRecording && (
           <TouchableOpacity
-            className="bg-gradient-to-br from-amber-500 to-orange-600 px-8 py-4 rounded-2xl shadow-lg active:scale-95 border-2 border-amber-400/50"
+            className="bg-amber-500 px-8 py-4 rounded-2xl shadow-lg active:scale-95 border-2 border-amber-400"
             onPress={stopRecording}
+            activeOpacity={0.8}
           >
-            <Text className="text-white text-lg font-bold tracking-wide">⏹ Stop Early</Text>
+            <Text className="text-white text-lg font-bold tracking-wide">
+              ⏹ Stop Early
+            </Text>
           </TouchableOpacity>
         )}
 
         <TouchableOpacity
-          className="bg-gradient-to-br from-gray-700 to-gray-800 px-8 py-4 rounded-2xl shadow-lg active:scale-95 border-2 border-gray-600/50"
+          className="bg-gray-700 px-8 py-4 rounded-2xl shadow-lg active:scale-95 border-2 border-gray-600"
           onPress={() => navigation.goBack()}
+          activeOpacity={0.8}
         >
-          <Text className="text-white text-lg font-bold tracking-wide">✕ Close</Text>
+          <Text className="text-white text-lg font-bold tracking-wide">
+            ✕ Close
+          </Text>
         </TouchableOpacity>
       </View>
 
-      {/* Recording indicator */}
       {isRecording && (
-        <View className="absolute top-12 left-5 flex-row items-center gap-2 bg-red-500/90 px-4 py-2 rounded-full">
-          <View className="w-3 h-3 bg-white rounded-full" />
-          <Text className="text-white text-sm font-semibold">RECORDING</Text>
+        <View className="absolute top-12 left-5 flex-row items-center gap-2 bg-red-500 px-5 py-3 rounded-2xl shadow-lg border-2 border-white/30">
+          <View className="w-3 h-3 bg-white rounded-full animate-pulse" />
+          <Text className="text-white text-sm font-bold tracking-wide">
+            RECORDING
+          </Text>
         </View>
       )}
     </View>

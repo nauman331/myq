@@ -1,11 +1,12 @@
 import '../../utils/polyfills';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import React, { useState, useEffect, useRef } from 'react';
 import { avatarID, heygenAPIkey } from '../../utils/exports';
 import { Room, RoomEvent, Track } from 'livekit-client';
 import { VideoView, AudioSession } from '@livekit/react-native';
 import Loading from '../../components/Loading';
 import VoiceCapture from '../../components/VoiceCapture';
+import { Video, Mic, RefreshCw } from 'lucide-react-native';
 
 const Home = () => {
   const [isLoadingSession, setIsLoadingSession] = useState<boolean>(false);
@@ -253,40 +254,85 @@ const Home = () => {
   };
 
   return (
-    <View className="flex-1 bg-[#f5f5f5] p-4">
-      {isConnected && <Text style={styles.infoText}>● Session Active</Text>}
-      {isAvatarSpeaking && (
-        <Text style={styles.speakingText}>🎙️ Coach is speaking...</Text>
-      )}
-      {canUserSpeak && !isAvatarSpeaking && (
-        <Text style={styles.readyText}>✓ Ready for your command</Text>
-      )}
-      <VoiceCapture
-        shouldListen={canUserSpeak && !isAvatarSpeaking}
-        onListeningChange={listening => console.log('Listening:', listening)}
-      />
-      <View className="w-full h-96 rounded-md overflow-hidden mb-4">
-        {videoTrack ? (
-          <VideoView
-            style={{ width: '100%', height: '100%' }}
-            videoTrack={videoTrack}
-            objectFit="cover"
-          />
-        ) : (
-          <View className="flex-1 items-center justify-center">
-            <Text className="text-black text-md text-center py-5">
+    <View className="flex-1 bg-blue-950">
+      {/* Header */}
+      <View className="px-6 pt-12 pb-6">
+        <View className="items-center">
+          <Text className="text-3xl font-bold text-white mb-2">
+            AI Golf Coach
+          </Text>
+          <Text className="text-lg text-sky-200">
+            Your personal swing analyzer
+          </Text>
+        </View>
+      </View>
+
+      {/* Content Card */}
+      <View className="flex-1 bg-white rounded-t-[32px] px-6 pt-6">
+        {/* Status Indicators */}
+        <View className="mb-4">
+          {isConnected && (
+            <View className="bg-green-50 px-4 py-3 rounded-2xl border border-green-200 mb-2">
+              <Text className="text-green-700 font-semibold text-center">
+                ● Session Active
+              </Text>
+            </View>
+          )}
+          {isAvatarSpeaking && (
+            <View className="bg-amber-50 px-4 py-3 rounded-2xl border border-amber-200 mb-2">
+              <Text className="text-amber-700 font-semibold text-center">
+                🎙️ Coach is speaking...
+              </Text>
+            </View>
+          )}
+          {canUserSpeak && !isAvatarSpeaking && (
+            <View className="bg-blue-50 px-4 py-3 rounded-2xl border border-blue-200 mb-2">
+              <Text className="text-blue-700 font-semibold text-center">
+                ✓ Ready for your command
+              </Text>
+            </View>
+          )}
+        </View>
+
+        {/* Voice Capture */}
+        <VoiceCapture
+          shouldListen={canUserSpeak && !isAvatarSpeaking}
+          onListeningChange={listening => console.log('Listening:', listening)}
+        />
+
+        {/* Video Container */}
+        <View className="w-full h-96 rounded-2xl overflow-hidden mb-4 border-2 border-gray-200 shadow-lg">
+          {videoTrack ? (
+            <VideoView
+              style={{ width: '100%', height: '100%' }}
+              videoTrack={videoTrack}
+              objectFit="cover"
+            />
+          ) : (
+            <View className="flex-1 items-center justify-center bg-gray-50">
               {isLoadingSession ? (
                 <Loading />
               ) : isConnected ? (
-                'Waiting for video...'
+                <View className="items-center">
+                  <Video color="#3b82f6" size={48} />
+                  <Text className="text-gray-600 text-base font-semibold mt-4">
+                    Waiting for video...
+                  </Text>
+                </View>
               ) : (
-                <Text className="text-red-500 font-bold">
-                  Connection error Please refresh your screen!
-                </Text>
+                <View className="items-center px-6">
+                  <RefreshCw color="#ef4444" size={48} />
+                  <Text className="text-red-500 font-bold text-lg text-center mt-4">
+                    Connection error
+                  </Text>
+                  <Text className="text-gray-600 text-center mt-2">
+                    Please refresh your screen
+                  </Text>
+                </View>
               )}
-            </Text>
-          </View>
-        )}
+            </View>
+          )}
+        </View>
       </View>
     </View>
   );

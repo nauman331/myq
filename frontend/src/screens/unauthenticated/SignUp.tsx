@@ -50,18 +50,16 @@ const SignUp: React.FC<{ navigation: any }> = ({ navigation }) => {
   return (
     <View className="flex-1 bg-blue-950">
       <StatusBar barStyle="light-content" />
-
-      {/* Header */}
-      <View className="px-6 pt-12 pb-6">
+      <View className="px-6 pt-6 pb-3">
         <TouchableOpacity
-          className="bg-white/20 h-12 w-12 rounded-full items-center justify-center mb-6"
+          className="bg-white/20 h-12 w-12 rounded-full items-center justify-center"
           onPress={() => navigation.goBack()}
         >
           <ArrowLeft color="#FFFFFF" />
         </TouchableOpacity>
 
         <View className="items-center">
-          <View className="bg-white rounded-full h-24 w-24 p-1 shadow-lg mb-4">
+          <View className="bg-white rounded-full h-24 w-24 p-1 shadow-lg">
             <Image
               className="h-full w-full rounded-full"
               source={LogoImage}
@@ -153,13 +151,7 @@ const SignUp: React.FC<{ navigation: any }> = ({ navigation }) => {
           </Text>
         </TouchableOpacity>
 
-        <View className="flex-row items-center my-6">
-          <View className="flex-1 h-[1px] bg-gray-300" />
-          <Text className="text-gray-500 font-medium mx-4">OR</Text>
-          <View className="flex-1 h-[1px] bg-gray-300" />
-        </View>
-
-        <View className="flex-row justify-center mb-8">
+        <View className="flex-row justify-center mb-14 mt-6">
           <Text className="text-gray-600 font-medium">
             Already have an account?{' '}
           </Text>
