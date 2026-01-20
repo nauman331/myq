@@ -1,5 +1,5 @@
 import mysql from "mysql2/promise";
-
+import { userMigration } from "../MySQLmigrations/user.migration.ts";
 const DATABASE_NAME = "myq_database";
 
 const initialPool = mysql.createPool({
@@ -40,6 +40,9 @@ export async function connectDB() {
 
     await pool.getConnection();
     console.log(`Connected to MySQL database: ${DATABASE_NAME}`);
+
+    await userMigration();
+
     return pool;
   } catch (err) {
     console.error("Database connection failed: ", err);
