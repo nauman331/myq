@@ -1,12 +1,12 @@
-import "./global.css"
-import { NavigationContainer } from "@react-navigation/native"
-import { SafeAreaProvider } from 'react-native-safe-area-context'
-import CombinedNav from "./src/navigation/CombinedNav";
-import { View } from "react-native";
-import React from "react";
-import { Provider } from "react-redux";
+import './global.css';
+import { NavigationContainer } from '@react-navigation/native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import CombinedNav from './src/navigation/CombinedNav';
+import { View } from 'react-native';
+import React from 'react';
+import { Provider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
-import { store, persistor } from "./src/store/store";
+import { store, persistor } from './src/store/store';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AlertNotificationRoot } from 'react-native-alert-notification';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
@@ -22,11 +22,10 @@ const queryClient = new QueryClient({
 });
 
 const AppContent: React.FC = () => {
-
   return (
     <SafeAreaProvider>
       <NavigationContainer>
-        <View className="flex-1 bg-white rounded-md">
+        <View className="flex-1 rounded-md">
           <AlertNotificationRoot>
             <CombinedNav />
           </AlertNotificationRoot>
@@ -49,7 +48,7 @@ const App: React.FC = () => {
         </PersistGate>
       </QueryClientProvider>
     </Provider>
-  )
-}
+  );
+};
 
 export default App;

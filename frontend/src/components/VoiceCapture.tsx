@@ -23,7 +23,6 @@ const VoiceCapture: React.FC<VoiceCaptureProps> = ({
 
   useEffect(() => {
     initializeVoice();
-
     return () => {
       stopListening();
       if (Voice && typeof Voice.destroy === 'function') {

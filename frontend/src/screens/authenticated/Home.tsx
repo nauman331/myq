@@ -18,11 +18,16 @@ const Home = () => {
   const sessionIdRef = useRef<string | null>(null);
 
   useEffect(() => {
-    getSessionListAndClose();
-    AudioSession.startAudioSession();
-    if (!isConnected) {
-      createAvatarSession();
-    }
+    const initializeSession = async () => {
+      await getSessionListAndClose();
+      AudioSession.startAudioSession();
+      if (!isConnected) {
+        await createAvatarSession();
+      }
+    };
+
+    initializeSession();
+
     return () => {
       if (roomRef.current) {
         roomRef.current.disconnect();
@@ -33,34 +38,29 @@ const Home = () => {
 
   const getSessionListAndClose = async () => {
     try {
-      const response = await fetch(`https://api.heygen.com/v1/streaming.list`, {
+      const response = await fetch(`https://api.heygen.com`, {
         method: 'GET',
-        headers: {
-          accept: 'application/json',
-          'x-api-key': heygenAPIkey,
-        },
+        headers: { 'x-api-key': heygenAPIkey },
       });
       const data = await response.json();
 
-      if (data.data?.sessions && data.data.sessions.length > 0) {
-        console.log('Closing existing sessions...');
+      if (data.data?.sessions?.length > 0) {
         for (const session of data.data.sessions) {
-          await fetch(`https://api.heygen.com/v1/streaming.stop`, {
-            method: 'POST',
-            headers: {
-              accept: 'application/json',
-              'x-api-key': heygenAPIkey,
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-              session_id: session.session_id,
-            }),
-          });
+          if (session.status !== 'closed') {
+            await fetch(`https://api.heygen.com/v1/streaming.stop`, {
+              method: 'POST',
+              headers: {
+                'x-api-key': heygenAPIkey,
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({ session_id: session.session_id }),
+            });
+          }
         }
-        console.log('Closed all existing sessions');
+        await new Promise(resolve => setTimeout(resolve, 3000));
       }
     } catch (error) {
-      console.error('Error managing sessions:', error);
+      console.error(error);
     }
   };
 
@@ -68,7 +68,6 @@ const Home = () => {
     try {
       setIsLoadingSession(true);
 
-      // Step 1: Create a new session
       const createResponse = await fetch(
         `https://api.heygen.com/v1/streaming.new`,
         {

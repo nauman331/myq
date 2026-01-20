@@ -1,161 +1,208 @@
-import { View, Text, TouchableOpacity, TextInput, ScrollView, Image } from 'react-native'
-import React, { useState, useEffect } from 'react'
-import { ArrowLeft } from 'lucide-react-native'
-import LogoImage from "../../assets/logo.png"
-import { useSubmit } from '../../apiHooks/useSubmit'
-import { ALERT_TYPE, Toast } from 'react-native-alert-notification'
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  TextInput,
+  ScrollView,
+  Image,
+  StatusBar,
+} from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { ArrowLeft } from 'lucide-react-native';
+import LogoImage from '../../assets/logo.png';
+import { useSubmit } from '../../apiHooks/useSubmit';
+import { ALERT_TYPE, Toast } from 'react-native-alert-notification';
 
-const VerifyOTP: React.FC<{ navigation: any; route: any }> = ({ navigation, route }) => {
-    const { email } = route.params;
+const VerifyOTP: React.FC<{ navigation: any; route: any }> = ({
+  navigation,
+  route,
+}) => {
+  const { email } = route.params;
 
-    const { mutateAsync: verifyOTP, isPending: isVerifying } = useSubmit({
-        endpoint: 'verify-email',
-    });
+  const { mutateAsync: verifyOTP, isPending: isVerifying } = useSubmit({
+    endpoint: 'verify-email',
+  });
 
-    const { mutateAsync: resendOTP, isPending: isResending } = useSubmit({
-        endpoint: 'resend-verification-email',
-    });
+  const { mutateAsync: resendOTP, isPending: isResending } = useSubmit({
+    endpoint: 'resend-verification-email',
+  });
 
-    const [otp, setOtp] = useState<string>('');
-    const [timer, setTimer] = useState<number>(120); // 2 minutes in seconds
-    const [canResend, setCanResend] = useState<boolean>(false);
+  const [otp, setOtp] = useState<string>('');
+  const [timer, setTimer] = useState<number>(120); // 2 minutes in seconds
+  const [canResend, setCanResend] = useState<boolean>(false);
 
-    useEffect(() => {
-        let interval: ReturnType<typeof setInterval>;
-        if (timer > 0) {
-            interval = setInterval(() => {
-                setTimer((prev) => prev - 1);
-            }, 1000);
-        } else {
-            setCanResend(true);
-        }
-        return () => clearInterval(interval);
-    }, [timer]);
+  useEffect(() => {
+    let interval: ReturnType<typeof setInterval>;
+    if (timer > 0) {
+      interval = setInterval(() => {
+        setTimer(prev => prev - 1);
+      }, 1000);
+    } else {
+      setCanResend(true);
+    }
+    return () => clearInterval(interval);
+  }, [timer]);
 
-    const formatTime = (seconds: number) => {
-        const mins = Math.floor(seconds / 60);
-        const secs = seconds % 60;
-        return `${mins}:${secs.toString().padStart(2, '0')}`;
-    };
+  const formatTime = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  };
 
-    const handleVerifyOTP = async () => {
-        if (!otp || otp.length !== 6) {
-            Toast.show({
-                type: ALERT_TYPE.WARNING,
-                title: 'Invalid OTP',
-                textBody: 'Please enter a valid 6-digit OTP',
-            });
-            return;
-        }
+  const handleVerifyOTP = async () => {
+    if (!otp || otp.length !== 6) {
+      Toast.show({
+        type: ALERT_TYPE.WARNING,
+        title: 'Invalid OTP',
+        textBody: 'Please enter a valid 6-digit OTP',
+      });
+      return;
+    }
 
-        try {
-            await verifyOTP({ email, otp });
-            Toast.show({
-                type: ALERT_TYPE.SUCCESS,
-                title: 'Success',
-                textBody: 'Email verified successfully',
-            });
-            navigation.navigate('SignIn');
-        } catch (error: any) {
-            Toast.show({
-                type: ALERT_TYPE.DANGER,
-                title: 'Error',
-                textBody: error.message || 'OTP verification failed',
-            });
-        }
-    };
+    try {
+      await verifyOTP({ email, otp });
+      Toast.show({
+        type: ALERT_TYPE.SUCCESS,
+        title: 'Success',
+        textBody: 'Email verified successfully',
+      });
+      navigation.navigate('SignIn');
+    } catch (error: any) {
+      Toast.show({
+        type: ALERT_TYPE.DANGER,
+        title: 'Error',
+        textBody: error.message || 'OTP verification failed',
+      });
+    }
+  };
 
-    const handleResendOTP = async () => {
-        if (!canResend) return;
+  const handleResendOTP = async () => {
+    if (!canResend) return;
 
-        try {
-            await resendOTP({ email });
-            Toast.show({
-                type: ALERT_TYPE.SUCCESS,
-                title: 'Success',
-                textBody: 'OTP has been resent to your email',
-            });
-            setTimer(120);
-            setCanResend(false);
-            setOtp('');
-        } catch (error: any) {
-            Toast.show({
-                type: ALERT_TYPE.DANGER,
-                title: 'Error',
-                textBody: error.message || 'Failed to resend OTP',
-            });
-        }
-    };
+    try {
+      await resendOTP({ email });
+      Toast.show({
+        type: ALERT_TYPE.SUCCESS,
+        title: 'Success',
+        textBody: 'OTP has been resent to your email',
+      });
+      setTimer(120);
+      setCanResend(false);
+      setOtp('');
+    } catch (error: any) {
+      Toast.show({
+        type: ALERT_TYPE.DANGER,
+        title: 'Error',
+        textBody: error.message || 'Failed to resend OTP',
+      });
+    }
+  };
 
-    return (
-        <View className='bg-white rounded-2xl p-2 flex-1'>
-            <TouchableOpacity onPress={() => navigation.goBack()}>
-                <ArrowLeft />
-            </TouchableOpacity>
-            <Text className="text-lg font-semibold mt-3">Verify Email</Text>
+  return (
+    <View className="flex-1 bg-blue-950">
+      <StatusBar barStyle="light-content" />
 
-            <ScrollView showsVerticalScrollIndicator={false}>
-                <View className="mt-5 bg-gray-200 p-4 rounded-2xl">
-                    <View className='flex-row items-center justify-between'>
-                        <Text className="text-emerald-600 font-bold">Enter Verification Code</Text>
-                        <Image className='h-14 w-14 rounded-lg' source={LogoImage} alt='RaddiGo Logo' />
-                    </View>
+      {/* Header */}
+      <View className="px-6 pt-12 pb-6">
+        <TouchableOpacity
+          className="bg-white/20 h-12 w-12 rounded-full items-center justify-center mb-6"
+          onPress={() => navigation.goBack()}
+        >
+          <ArrowLeft color="#FFFFFF" />
+        </TouchableOpacity>
 
-                    <Text className="text-gray-600 mt-3 mb-3">
-                        We've sent a 6-digit verification code to {email}. Please enter the code below to verify your account.
-                    </Text>
-
-                    <View className="mt-3">
-                        <Text className="font-semibold">Verification Code</Text>
-                        <View className="flex-row items-center justify-center mt-2 bg-white px-3 h-14 rounded-lg border border-gray-300">
-                            <TextInput
-                                value={otp}
-                                onChangeText={(text) => setOtp(text)}
-                                placeholder="Enter 6-digit code"
-                                placeholderTextColor="#9ca3af"
-                                keyboardType="number-pad"
-                                maxLength={6}
-                                className="flex-1 h-full px-2 py-1 font-bold text-emerald-500 text-center text-xl tracking-widest"
-                            />
-                        </View>
-                    </View>
-
-                    <TouchableOpacity
-                        onPress={handleVerifyOTP}
-                        disabled={isVerifying}
-                        className={`mt-6 rounded-full h-12 items-center justify-center ${isVerifying ? 'bg-emerald-400' : 'bg-emerald-600'}`}>
-                        <Text className="text-white font-bold text-lg">
-                            {isVerifying ? 'Verifying...' : 'Verify Code'}
-                        </Text>
-                    </TouchableOpacity>
-
-                    <View className="mt-4 items-center">
-                        {!canResend ? (
-                            <Text className="text-gray-600 font-semibold">
-                                Resend code in <Text className="text-emerald-600 font-bold">{formatTime(timer)}</Text>
-                            </Text>
-                        ) : (
-                            <TouchableOpacity
-                                onPress={handleResendOTP}
-                                disabled={isResending}
-                                className="py-2">
-                                <Text className="text-emerald-600 font-bold text-center">
-                                    {isResending ? 'Sending...' : 'Resend Code'}
-                                </Text>
-                            </TouchableOpacity>
-                        )}
-                    </View>
-                </View>
-
-                <View className="flex-row justify-center mt-5 ml-5 mb-5">
-                    <Text className="text-gray-600 font-semibold">Wrong email? </Text>
-                    <TouchableOpacity onPress={() => navigation.goBack()}>
-                        <Text className="text-emerald-600 font-bold">Go Back</Text>
-                    </TouchableOpacity>
-                </View>
-            </ScrollView>
+        <View className="items-center">
+          <View className="bg-white rounded-full h-24 w-24 p-1 shadow-lg mb-4">
+            <Image
+              className="h-full w-full rounded-full"
+              source={LogoImage}
+              alt="MYQ Logo"
+            />
+          </View>
+          <Text className="text-3xl font-bold text-white mb-2">
+            Verify Email
+          </Text>
+          <Text className="text-lg text-sky-200 text-center px-4">
+            Enter the code sent to your email
+          </Text>
         </View>
-    )
-}
+      </View>
 
-export default VerifyOTP
+      {/* Content Card */}
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        className="flex-1 bg-white rounded-t-[32px] px-6 pt-8"
+      >
+        <View className="bg-blue-50 p-4 rounded-2xl mb-6">
+          <Text className="text-blue-950 font-semibold text-center mb-2">
+            📧 Check Your Email
+          </Text>
+          <Text className="text-gray-600 text-center text-sm">
+            We've sent a 6-digit verification code to {email}
+          </Text>
+        </View>
+
+        <View className="mt-4">
+          <Text className="font-semibold text-gray-700 mb-2">
+            Verification Code
+          </Text>
+          <View className="bg-gray-50 px-4 h-16 rounded-2xl border-2 border-blue-950 items-center justify-center">
+            <TextInput
+              value={otp}
+              onChangeText={text => setOtp(text)}
+              placeholder="• • • • • •"
+              placeholderTextColor="#9ca3af"
+              keyboardType="number-pad"
+              maxLength={6}
+              className="w-full text-center font-bold text-blue-950 text-2xl tracking-[8px]"
+            />
+          </View>
+        </View>
+
+        <TouchableOpacity
+          onPress={handleVerifyOTP}
+          disabled={isVerifying}
+          className={`mt-6 rounded-2xl h-14 items-center justify-center shadow-md ${isVerifying ? 'bg-blue-900' : 'bg-blue-950'}`}
+          activeOpacity={0.8}
+        >
+          <Text className="text-white font-bold text-lg">
+            {isVerifying ? 'Verifying...' : 'Verify Code'}
+          </Text>
+        </TouchableOpacity>
+
+        <View className="mt-6 items-center">
+          {!canResend ? (
+            <View className="bg-gray-100 px-6 py-3 rounded-full">
+              <Text className="text-gray-600 font-medium">
+                Resend code in{' '}
+                <Text className="text-blue-950 font-bold">
+                  {formatTime(timer)}
+                </Text>
+              </Text>
+            </View>
+          ) : (
+            <TouchableOpacity
+              onPress={handleResendOTP}
+              disabled={isResending}
+              className="bg-blue-50 px-6 py-3 rounded-full"
+              activeOpacity={0.8}
+            >
+              <Text className="text-blue-950 font-bold">
+                {isResending ? 'Sending...' : '🔄 Resend Code'}
+              </Text>
+            </TouchableOpacity>
+          )}
+        </View>
+
+        <View className="flex-row justify-center mt-8 mb-8">
+          <Text className="text-gray-600 font-medium">Wrong email? </Text>
+          <TouchableOpacity onPress={() => navigation.goBack()}>
+            <Text className="text-blue-950 font-bold">Go Back</Text>
+          </TouchableOpacity>
+        </View>
+      </ScrollView>
+    </View>
+  );
+};
+
+export default VerifyOTP;
