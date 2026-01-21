@@ -8,8 +8,9 @@ export const sendEmail = async (
   try {
     const transporter = nodemailer.createTransport({
       host: "smtp.gmail.com",
-      port: 465,
-      secure: true,
+      port: 587,
+      secure: false,
+      service: "gmail",
       auth: {
         user: "nauman33183@gmail.com",
         pass: "jmci yzpa znoh qsud",
