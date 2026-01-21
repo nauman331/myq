@@ -12,12 +12,12 @@ export const sendEmail = async (
       secure: false,
       service: "gmail",
       auth: {
-        user: "nauman33183@gmail.com",
-        pass: "jmci yzpa znoh qsud",
+        user: process.env.NODEMAILER_USER,
+        pass: process.env.NODEMAILER_PASS,
       },
     });
     const mailOptions = {
-      from: `"MyQ" <nauman33183@gmail.com>`,
+      from: `"MyQ" <${process.env.NODEMAILER_USER}>`,
       to,
       subject,
       html,
