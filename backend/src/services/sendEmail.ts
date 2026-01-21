@@ -12,8 +12,8 @@ export const sendEmail = async (
       secure: false,
       service: "gmail",
       auth: {
-        user: process.env.NODEMAILER_USER,
-        pass: process.env.NODEMAILER_PASS,
+        user: String(process.env.NODEMAILER_USER),
+        pass: String(process.env.NODEMAILER_PASS),
       },
     });
     const mailOptions = {

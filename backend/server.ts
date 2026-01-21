@@ -2,7 +2,7 @@ import dotenv from "dotenv";
 dotenv.config();
 import express, { type Express } from "express";
 const app: Express = express();
-const PORT = process.env.PORT;
+const PORT = Number(process.env.PORT);
 import { connectDB } from "./src/config/connectDB.ts";
 import authRoutes from "./src/routes/user.routes.ts";
 

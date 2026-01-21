@@ -1,35 +1,48 @@
 import mysql from "mysql2/promise";
 import { userMigration } from "../MySQLmigrations/user.migration.ts";
+
 const DATABASE_NAME = "myq_database";
 
-const initialPool = mysql.createPool({
-  host: "raddigo-do-user-30860677-0.f.db.ondigitalocean.com",
-  user: "doadmin",
-  password: "AVNS_PRS00YucrwgFl6az2M2",
-  port: 25060,
-  waitForConnections: true,
-  connectionLimit: 10,
-  queueLimit: 0,
-  ssl: {
-    rejectUnauthorized: false,
-  },
-});
-
-const pool = mysql.createPool({
-  host: "raddigo-do-user-30860677-0.f.db.ondigitalocean.com",
-  user: "doadmin",
-  password: "AVNS_PRS00YucrwgFl6az2M2",
-  database: DATABASE_NAME,
-  port: 25060,
-  waitForConnections: true,
-  connectionLimit: 10,
-  queueLimit: 0,
-  ssl: {
-    rejectUnauthorized: false,
-  },
-});
+let initialPool: mysql.Pool;
+let pool: mysql.Pool;
 
 export async function connectDB() {
+  const DB_HOST = String(process.env.DB_HOST);
+  const DB_PORT = Number(process.env.DB_PORT);
+  const DB_USER = String(process.env.DB_USER);
+  const DB_PASSWORD = String(process.env.DB_PASSWORD);
+
+  if (!initialPool) {
+    initialPool = mysql.createPool({
+      host: DB_HOST,
+      user: DB_USER,
+      password: DB_PASSWORD,
+      port: DB_PORT,
+      waitForConnections: true,
+      connectionLimit: 10,
+      queueLimit: 0,
+      ssl: {
+        rejectUnauthorized: false,
+      },
+    });
+  }
+
+  if (!pool) {
+    pool = mysql.createPool({
+      host: DB_HOST,
+      user: DB_USER,
+      password: DB_PASSWORD,
+      database: DATABASE_NAME,
+      port: DB_PORT,
+      waitForConnections: true,
+      connectionLimit: 10,
+      queueLimit: 0,
+      ssl: {
+        rejectUnauthorized: false,
+      },
+    });
+  }
+
   try {
     const connection = await initialPool.getConnection();
     await connection.query(
