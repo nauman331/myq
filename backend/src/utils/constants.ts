@@ -1,5 +1,13 @@
 export const emailTemplates = {
-  OTPTemplate: ({ subject, name, otp }: { subject: string; name: string; otp: string }) => `<!DOCTYPE html>
+  OTPTemplate: ({
+    subject,
+    name,
+    otp,
+  }: {
+    subject: string;
+    name: string;
+    otp: string;
+  }) => `<!DOCTYPE html>
 <html lang="en" >
 <head>
   <meta charset="UTF-8" />
@@ -73,10 +81,10 @@ export const emailTemplates = {
     <p class="expiry" aria-live="polite"><strong>Note:</strong> This code will expire in <span>10 minutes</span>.</p>
     <p>If you did not request this, please ignore this email.</p>
     <div class="footer">
-      &copy; 2025 FinanceFire. All rights reserved.
+      &copy; 2026 MyQ. All rights reserved.
     </div>
   </div>
 </body>
 </html>
-`
-}
+`,
+};

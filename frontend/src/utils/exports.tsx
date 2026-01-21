@@ -1,5 +1,6 @@
-export const apiURL = 'http://localhost:3000';
+export const apiURL = 'https://myq-2c5u.onrender.com';
 export const heygenAPIkey =
   'sk_V2_hgu_kf3kUVVm2cv_p1FxjAsUiAYX1WhoWKfuGfcINtc8w7fp';
 export const avatarID = '513fd1b7-7ef9-466d-9af2-344e51eeb833';
-export const openAIAPIKey = 'your-openai-api-key-here';
+export const openAIAPIKey =
+  'sk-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';
