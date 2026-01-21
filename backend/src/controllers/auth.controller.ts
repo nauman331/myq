@@ -39,15 +39,13 @@ const register = async (req: Request, res: Response) => {
     await sendPasswordResetEmail(email, otp);
 
     await pool.query(
-      "INSERT INTO users (username, email, password, phone, role, isVerified, otp, otpExpiry) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-      [username, email, hashedPassword, phone, "customer", 0, otp, otpExpiry],
+      "INSERT INTO users (username, email, password, phone, isVerified, otp, otpExpiry) VALUES (?, ?, ?, ?, ?, ?, ?)",
+      [username, email, hashedPassword, phone, 0, otp, otpExpiry],
     );
 
-    return res
-      .status(200)
-      .json({
-        message: "Register successful. Please check your email for OTP",
-      });
+    return res.status(200).json({
+      message: "Register successful. Please check your email for OTP",
+    });
   } catch (error) {
     console.error("Register error:", error);
     return res.status(500).json({ message: "Register failed" });

@@ -8,15 +8,24 @@ import {
   StatusBar,
 } from 'react-native';
 import React, { useState } from 'react';
-import { ArrowLeft, Mail, Lock, Eye, User, Phone } from 'lucide-react-native';
+import {
+  ArrowLeft,
+  Mail,
+  Lock,
+  Eye,
+  EyeClosed,
+  User,
+  Phone,
+} from 'lucide-react-native';
 import LogoImage from '../../assets/logo.png';
 import { useSubmit } from '../../apiHooks/useSubmit';
 import { ALERT_TYPE, Toast } from 'react-native-alert-notification';
 
 const SignUp: React.FC<{ navigation: any }> = ({ navigation }) => {
   const { mutateAsync, isPending } = useSubmit({
-    endpoint: 'register',
+    endpoint: '/api/v1/auth/register',
   });
+  const [showPassword, setShowPassword] = useState(false);
 
   const [formData, setFormData] = useState({
     username: '',
@@ -129,14 +138,20 @@ const SignUp: React.FC<{ navigation: any }> = ({ navigation }) => {
           <View className="flex-row items-center bg-gray-50 px-4 h-14 rounded-2xl border border-gray-200">
             <Lock color="#6b7280" size={20} />
             <TextInput
+              secureTextEntry={!showPassword}
               value={formData.password}
               onChangeText={text => handleInputChange('password', text)}
               placeholder="Enter your password"
               placeholderTextColor="#9ca3af"
               className="flex-1 h-full px-3 text-gray-900 font-medium"
-              secureTextEntry
             />
-            <Eye color="#6b7280" size={20} />
+            <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
+              {showPassword ? (
+                <Eye color="#6b7280" size={20} />
+              ) : (
+                <EyeClosed color="#6b7280" size={20} />
+              )}
+            </TouchableOpacity>
           </View>
         </View>
 
