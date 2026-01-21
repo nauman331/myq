@@ -3,14 +3,17 @@ import { NavigationContainer } from '@react-navigation/native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import CombinedNav from './src/navigation/CombinedNav';
 import { View } from 'react-native';
-import React from 'react';
-import { Provider } from 'react-redux';
+import React, { useEffect } from 'react';
+import { Provider, useDispatch, useSelector } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
 import { store, persistor } from './src/store/store';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AlertNotificationRoot } from 'react-native-alert-notification';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { setuser } from './src/store/slices/authSlice';
+import { apiURL } from './src/utils/exports';
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -22,6 +25,35 @@ const queryClient = new QueryClient({
 });
 
 const AppContent: React.FC = () => {
+  const dispatch = useDispatch();
+  const { token } = useSelector((state: any) => state.auth);
+
+  useEffect(() => {
+    const fetchUserData = async () => {
+      if (token) {
+        try {
+          const response = await fetch(`${apiURL}/api/v1/auth/me`, {
+            method: 'GET',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${token}`,
+            },
+          });
+          if (response.ok) {
+            const data = await response.json();
+            console.log('Fetched user data:', data);
+            dispatch(setuser(data));
+          } else {
+            console.error('Failed to fetch user data');
+          }
+        } catch (error) {
+          console.error('Error fetching user data:', error);
+        }
+      }
+    };
+    fetchUserData();
+  }, [token, dispatch]);
+
   return (
     <SafeAreaProvider>
       <NavigationContainer>

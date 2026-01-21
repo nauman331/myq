@@ -27,7 +27,6 @@ export const authMiddleware = async (
     }
 
     const token = authroizationHeader.split(" ")[1];
-
     if (!token) {
       return res.status(401).json({
         message: "Authorization header is missing or invalid",
@@ -38,6 +37,7 @@ export const authMiddleware = async (
     let decoded: string | object;
     try {
       decoded = verifyToken(token);
+      console.log("Decoded token:", decoded);
     } catch (tokenError) {
       return res.status(401).json({
         message: "Invalid or expired token",
@@ -45,29 +45,28 @@ export const authMiddleware = async (
       });
     }
 
-    // Query user from MySQL database
     const [rows] = await pool.query<RowDataPacket[]>(
       "SELECT * FROM users WHERE id = ?",
-      [(decoded as any).userId],
+      [Number((decoded as any).userId)],
     );
 
-    if (rows.length === 0) {
+    const user = rows[0];
+
+    if (!user) {
       return res.status(404).json({
         message: "User not found",
         isOk: false,
       });
     }
 
-    const user = rows[0];
-
-    if (!user || !user.isVerified) {
+    if (!user.isVerified) {
       return res.status(403).json({
         message: "User is not verified",
         isOk: false,
       });
     }
 
-    req.userId = user.id;
+    req.userId = Number(user.id);
     req.user = user;
     next();
   } catch (error) {

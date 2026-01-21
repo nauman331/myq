@@ -8,11 +8,13 @@ import {
   Settings,
   Award,
 } from 'lucide-react-native';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { logout } from '../../store/slices/authSlice';
+// import { RootState } from '../../store/store';
 
 const Profile = () => {
   const dispatch = useDispatch();
+  // const { userdata } = useSelector((state: RootState) => state.auth);
 
   const handleLogout = () => {
     dispatch(logout());
@@ -26,9 +28,7 @@ const Profile = () => {
           <View className="bg-white rounded-full h-24 w-24 items-center justify-center shadow-lg mb-4">
             <User color="#0c4a6e" size={48} />
           </View>
-          <Text className="text-3xl font-bold text-white mb-2">
-            Your Profile
-          </Text>
+          <Text className="text-3xl font-bold text-white mb-2">username</Text>
           <Text className="text-lg text-sky-200">
             Manage your account settings
           </Text>

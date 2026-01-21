@@ -2,10 +2,10 @@
 import React from 'react';
 import AuthenticatedStack from './authenticated';
 import UnauthenticatedStack from './unauthenticated';
+import { useSelector } from 'react-redux';
 
 const CombinedNav: React.FC = () => {
-  // const { token } = useSelector((state: any) => state.auth);
-  const token = false;
+  const { token } = useSelector((state: any) => state.auth);
   return token ? <AuthenticatedStack /> : <UnauthenticatedStack />;
 };
 

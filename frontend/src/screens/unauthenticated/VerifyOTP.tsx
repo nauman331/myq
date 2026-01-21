@@ -20,11 +20,11 @@ const VerifyOTP: React.FC<{ navigation: any; route: any }> = ({
   const { email } = route.params;
 
   const { mutateAsync: verifyOTP, isPending: isVerifying } = useSubmit({
-    endpoint: 'verify-email',
+    endpoint: '/api/v1/auth/verify-email',
   });
 
   const { mutateAsync: resendOTP, isPending: isResending } = useSubmit({
-    endpoint: 'resend-verification-email',
+    endpoint: '/api/v1/auth/resend-verification-email',
   });
 
   const [otp, setOtp] = useState<string>('');

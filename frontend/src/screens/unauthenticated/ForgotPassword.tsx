@@ -15,16 +15,16 @@ import { ALERT_TYPE, Toast } from 'react-native-alert-notification';
 
 const ForgotPassword: React.FC<{ navigation: any }> = ({ navigation }) => {
   const { mutateAsync: sendOTP, isPending: isSendingOTP } = useSubmit({
-    endpoint: 'resend-verification-email',
+    endpoint: '/api/v1/auth/resend-verification-email',
   });
 
   const { mutateAsync: verifyOTP, isPending: isVerifyingOTP } = useSubmit({
-    endpoint: 'verify-email',
+    endpoint: '/api/v1/auth/verify-email',
   });
 
   const { mutateAsync: resetPassword, isPending: isResettingPassword } =
     useSubmit({
-      endpoint: 'reset-password',
+      endpoint: '/api/v1/auth/reset-password',
     });
 
   const [step, setStep] = useState<number>(1);

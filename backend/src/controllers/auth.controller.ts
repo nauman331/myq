@@ -179,7 +179,7 @@ const getMe = async (req: Request, res: Response) => {
     }
 
     const [rows] = await pool.query("SELECT * FROM users WHERE id = ?", [
-      user.userId,
+      user.id,
     ]);
     const userData =
       Array.isArray(rows) && (rows as any[]).length > 0
@@ -204,7 +204,7 @@ const deleteMe = async (req: Request, res: Response) => {
       return res.status(401).json({ message: "Unauthorized" });
     }
 
-    await pool.query("DELETE FROM users WHERE id = ?", [user.userId]);
+    await pool.query("DELETE FROM users WHERE id = ?", [user.id]);
     return res.status(200).json({ message: "User deleted successfully" });
   } catch (error) {
     console.error("Delete me error:", error);
