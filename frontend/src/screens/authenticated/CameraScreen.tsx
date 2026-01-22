@@ -1,167 +1,188 @@
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text, TouchableOpacity, AppState } from 'react-native';
 import React, { useRef, useState, useEffect } from 'react';
 import {
   Camera,
   useCameraDevice,
   useCameraPermission,
 } from 'react-native-vision-camera';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useIsFocused } from '@react-navigation/native';
+import RNFS from 'react-native-fs';
 import { openAIAPIKey } from '../../utils/exports';
 
 const CameraScreen = () => {
   const navigation = useNavigation();
+  const isFocused = useIsFocused();
+  const appState = useRef(AppState.currentState);
+  const [isAppActive, setIsAppActive] = useState(appState.current === 'active');
+
   const device = useCameraDevice('back');
   const cameraRef = useRef<Camera>(null);
+  const capturedPhotosRef = useRef<string[]>([]);
+
   const [isRecording, setIsRecording] = useState(false);
   const [countdown, setCountdown] = useState(10);
   const [isCameraInitialized, setIsCameraInitialized] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
+
   const { hasPermission, requestPermission } = useCameraPermission();
-  const [cameraError, setCameraError] = useState<string | null>(null);
-  const [isCheckingPermission, setIsCheckingPermission] = useState(true);
 
   useEffect(() => {
-    checkCameraPermission();
+    const subscription = AppState.addEventListener('change', nextAppState => {
+      appState.current = nextAppState;
+      setIsAppActive(nextAppState === 'active');
+    });
+    return () => subscription.remove();
   }, []);
 
-  const checkCameraPermission = async () => {
-    try {
-      setIsCheckingPermission(true);
-      if (hasPermission === false) {
-        const permission = await requestPermission();
-        if (!permission) {
-          setCameraError('Camera permission denied');
-        }
+  useEffect(() => {
+    if (!hasPermission) requestPermission();
+  }, [hasPermission, requestPermission]);
+
+  useEffect(() => {
+    if (
+      isCameraInitialized &&
+      isFocused &&
+      isAppActive &&
+      !isRecording &&
+      !isProcessing
+    ) {
+      if (capturedPhotosRef.current.length === 0) {
+        setTimeout(() => startRecording(), 500);
       }
-    } catch (error: any) {
-      if (error?.message?.includes('restricted')) {
-        setCameraError('Camera is restricted by device policy');
-      } else {
-        setCameraError('Unable to access camera');
+    }
+  }, [isCameraInitialized, isFocused, isAppActive, isRecording, isProcessing]);
+
+  useEffect(() => {
+    let interval: ReturnType<typeof setInterval>;
+
+    if (isRecording) {
+      captureFrame();
+
+      interval = setInterval(() => {
+        setCountdown(prev => {
+          const nextCount = prev - 1;
+          if (nextCount <= 0) {
+            clearInterval(interval);
+            setTimeout(() => stopRecording(), 0);
+            return 0;
+          }
+          captureFrame();
+          return nextCount;
+        });
+      }, 1000);
+    }
+    return () => {
+      if (interval) clearInterval(interval);
+    };
+  }, [isRecording]);
+
+  const captureFrame = async () => {
+    if (cameraRef.current && isRecording) {
+      try {
+        const photo = await cameraRef.current.takePhoto({
+          flash: 'off',
+          enableShutterSound: false,
+        });
+        console.log('Captured photo:', photo.path);
+        capturedPhotosRef.current.push(photo.path);
+      } catch (error) {
+        console.error('Error capturing frame:', error);
       }
-    } finally {
-      setIsCheckingPermission(false);
     }
   };
 
-  useEffect(() => {
-    let timer: ReturnType<typeof setTimeout>;
-    if (isRecording && countdown > 0) {
-      timer = setTimeout(() => {
-        setCountdown(countdown - 1);
-      }, 1000);
-    } else if (isRecording && countdown === 0) {
-      stopRecording();
-    }
-    return () => clearTimeout(timer);
-  }, [isRecording, countdown]);
-
-  useEffect(() => {
-    if (isCameraInitialized) {
-      startRecording();
-    }
-  }, [isCameraInitialized]);
-
-  const startRecording = async () => {
-    try {
-      if (cameraRef.current) {
-        setIsRecording(true);
-        setCountdown(10);
-
-        await cameraRef.current.startRecording({
-          onRecordingFinished: async video => {
-            console.log('Video recorded:', video.path);
-            await uploadVideoToOpenAI(video.path);
-            navigation.goBack();
-          },
-          onRecordingError: error => {
-            console.error('Recording error:', error);
-            if (error?.message?.includes('restricted')) {
-              setCameraError('Camera is restricted by device policy');
-            }
-            setIsRecording(false);
-          },
-        });
-      }
-    } catch (error: any) {
-      console.error('Error starting recording:', error);
-      if (error?.message?.includes('restricted')) {
-        setCameraError('Camera is restricted by device policy');
-      }
-      setIsRecording(false);
-    }
+  const startRecording = () => {
+    console.log('Starting Recording Sequence');
+    setIsRecording(true);
+    setCountdown(10);
+    capturedPhotosRef.current = [];
   };
 
   const stopRecording = async () => {
+    setIsRecording(false);
+    setIsProcessing(true);
+    console.log(
+      'Finished capturing. Total images:',
+      capturedPhotosRef.current.length,
+    );
+
     try {
-      if (cameraRef.current && isRecording) {
-        await cameraRef.current.stopRecording();
-        setIsRecording(false);
+      if (capturedPhotosRef.current.length > 0) {
+        await analyzeImagesWithOpenAI(capturedPhotosRef.current);
       }
     } catch (error) {
       console.error('Error stopping recording:', error);
+    } finally {
+      setIsProcessing(false);
+      navigation.goBack();
     }
   };
 
-  const uploadVideoToOpenAI = async (videoUri: string) => {
+  const analyzeImagesWithOpenAI = async (imageUris: string[]) => {
     try {
-      console.log('Uploading video to OpenAI:', videoUri);
+      console.log(`Analyzing ${imageUris.length} images with OpenAI Vision`);
 
-      // Create FormData to upload video
-      const formData = new FormData();
-      formData.append('file', {
-        uri: videoUri,
-        type: 'video/mp4',
-        name: 'golf_swing.mp4',
-      } as any);
+      const base64Images = await Promise.all(
+        imageUris.map(async uri => {
+          const base64 = await RNFS.readFile(uri, 'base64');
+          return `data:image/jpeg;base64,${base64}`;
+        }),
+      );
 
-      const response = await fetch('https://api.openai.com/v1/files', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${openAIAPIKey}`,
+      const messages = [
+        {
+          role: 'user',
+          content: [
+            {
+              type: 'text',
+              text: 'Here is a sequence of 10 images captured over 10 seconds of a golf swing. Please analyze the form and provide feedback.',
+            },
+            ...base64Images.map(base64 => ({
+              type: 'image_url',
+              image_url: {
+                url: base64,
+                detail: 'low',
+              },
+            })),
+          ],
         },
-        body: formData,
-      });
+      ];
 
-      const data = await response.json();
-      console.log('Video uploaded to OpenAI:', data);
+      const response = await fetch(
+        'https://api.openai.com/v1/chat/completions',
+        {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${openAIAPIKey}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            model: 'gpt-4o',
+            messages: messages,
+            max_tokens: 500,
+          }),
+        },
+      );
 
-      // You can now use the file ID to analyze the video
-      // Example: Send to GPT-4 Vision or other OpenAI endpoints
+      const result = await response.json();
+      console.log(result);
+      if (result.choices && result.choices.length > 0) {
+        console.log('Analysis:', result.choices[0].message.content);
+      }
     } catch (error) {
-      console.error('Error uploading video to OpenAI:', error);
+      console.error('Error analyzing images with OpenAI:', error);
     }
   };
 
-  if (isCheckingPermission) {
+  if (device == null || !hasPermission) {
     return (
-      <View className="flex-1 items-center justify-center bg-gray-900">
-        <Text className="text-white text-xl font-bold">Loading camera...</Text>
+      <View className="flex-1 bg-black justify-center items-center">
+        <Text className="text-white">Loading Camera...</Text>
       </View>
     );
   }
 
-  if (device == null || hasPermission === false || cameraError) {
-    return (
-      <View className="flex-1 items-center justify-center bg-gray-900 px-8">
-        <Text className="text-white text-6xl mb-6">📷</Text>
-        <Text className="text-white text-xl font-bold text-center mb-4">
-          {cameraError || 'Camera Not Available'}
-        </Text>
-        <Text className="text-gray-400 text-base text-center mb-8">
-          {cameraError?.includes('restricted')
-            ? 'Your device administrator has restricted camera access. Please contact your IT department for assistance.'
-            : 'Please check your device settings and ensure camera permissions are enabled.'}
-        </Text>
-        <TouchableOpacity
-          className="bg-blue-500 px-8 py-4 rounded-2xl shadow-lg active:scale-95"
-          onPress={() => navigation.goBack()}
-          activeOpacity={0.8}
-        >
-          <Text className="text-white text-lg font-bold">Go Back</Text>
-        </TouchableOpacity>
-      </View>
-    );
-  }
+  const isActive = isFocused && isAppActive;
 
   return (
     <View className="flex-1 bg-black">
@@ -169,15 +190,9 @@ const CameraScreen = () => {
         ref={cameraRef}
         style={{ flex: 1 }}
         device={device}
-        isActive={true}
-        video={true}
+        isActive={isActive}
+        photo={true}
         onInitialized={() => setIsCameraInitialized(true)}
-        onError={error => {
-          console.error('Camera error:', error);
-          if (error?.message?.includes('restricted')) {
-            setCameraError('Camera is restricted by device policy');
-          }
-        }}
       />
 
       {isRecording && (
@@ -193,11 +208,20 @@ const CameraScreen = () => {
         </View>
       )}
 
+      {isProcessing && (
+        <View className="absolute inset-0 bg-black/60 justify-center items-center z-50">
+          <Text className="text-white text-2xl font-bold mb-2">
+            Analyzing Swing...
+          </Text>
+          <Text className="text-gray-300">Please wait</Text>
+        </View>
+      )}
+
       <View className="absolute bottom-20 left-0 right-0 flex-row justify-center items-center gap-4 px-5">
         {isRecording && (
           <TouchableOpacity
             className="bg-amber-500 px-8 py-4 rounded-2xl shadow-lg active:scale-95 border-2 border-amber-400"
-            onPress={stopRecording}
+            onPress={() => stopRecording()}
             activeOpacity={0.8}
           >
             <Text className="text-white text-lg font-bold tracking-wide">
@@ -206,15 +230,17 @@ const CameraScreen = () => {
           </TouchableOpacity>
         )}
 
-        <TouchableOpacity
-          className="bg-gray-700 px-8 py-4 rounded-2xl shadow-lg active:scale-95 border-2 border-gray-600"
-          onPress={() => navigation.goBack()}
-          activeOpacity={0.8}
-        >
-          <Text className="text-white text-lg font-bold tracking-wide">
-            ✕ Close
-          </Text>
-        </TouchableOpacity>
+        {!isRecording && !isProcessing && (
+          <TouchableOpacity
+            className="bg-gray-700 px-8 py-4 rounded-2xl shadow-lg active:scale-95 border-2 border-gray-600"
+            onPress={() => navigation.goBack()}
+            activeOpacity={0.8}
+          >
+            <Text className="text-white text-lg font-bold tracking-wide">
+              ✕ Close
+            </Text>
+          </TouchableOpacity>
+        )}
       </View>
 
       {isRecording && (

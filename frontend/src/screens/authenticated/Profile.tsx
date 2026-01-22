@@ -1,5 +1,5 @@
-import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
-import React from 'react';
+import { View, Text, TouchableOpacity, ScrollView, Image } from 'react-native';
+import React, { useEffect } from 'react';
 import {
   User,
   Mail,
@@ -10,11 +10,18 @@ import {
 } from 'lucide-react-native';
 import { useDispatch, useSelector } from 'react-redux';
 import { logout } from '../../store/slices/authSlice';
-// import { RootState } from '../../store/store';
+import { RootState } from '../../store/store';
+import defaultprofilepic from '../../assets/profile.jpeg';
 
 const Profile = () => {
   const dispatch = useDispatch();
-  // const { userdata } = useSelector((state: RootState) => state.auth);
+  const { userdata } = useSelector((state: RootState) => state.auth);
+
+  useEffect(() => {
+    if (!userdata) {
+      dispatch(logout());
+    }
+  }, [userdata]);
 
   const handleLogout = () => {
     dispatch(logout());
@@ -26,9 +33,15 @@ const Profile = () => {
       <View className="px-6 pt-12 pb-6">
         <View className="items-center">
           <View className="bg-white rounded-full h-24 w-24 items-center justify-center shadow-lg mb-4">
-            <User color="#0c4a6e" size={48} />
+            <Image
+              source={defaultprofilepic}
+              alt="default profile pic"
+              className="h-24 w-24 rounded-full"
+            />
           </View>
-          <Text className="text-3xl font-bold text-white mb-2">username</Text>
+          <Text className="text-3xl font-bold text-white mb-2">
+            {userdata?.username}
+          </Text>
           <Text className="text-lg text-sky-200">
             Manage your account settings
           </Text>
@@ -56,7 +69,7 @@ const Profile = () => {
                   Username
                 </Text>
                 <Text className="text-gray-900 font-semibold text-base">
-                  John Doe
+                  {userdata?.username}
                 </Text>
               </View>
             </View>
@@ -72,7 +85,7 @@ const Profile = () => {
                   Email
                 </Text>
                 <Text className="text-gray-900 font-semibold text-base">
-                  john.doe@example.com
+                  {userdata?.email}
                 </Text>
               </View>
             </View>
@@ -88,7 +101,7 @@ const Profile = () => {
                   Phone
                 </Text>
                 <Text className="text-gray-900 font-semibold text-base">
-                  +1 234 567 8900
+                  {userdata?.phone || 'Not Provided'}
                 </Text>
               </View>
             </View>
@@ -106,14 +119,18 @@ const Profile = () => {
               <Text className="text-gray-500 text-xs font-semibold mt-2">
                 Sessions
               </Text>
-              <Text className="text-blue-950 font-bold text-2xl">24</Text>
+              <Text className="text-blue-950 font-bold text-2xl">
+                {userdata?.sessions || 0}
+              </Text>
             </View>
             <View className="bg-green-50 flex-1 p-4 rounded-2xl border border-green-200 ml-2">
               <Award color="#059669" size={24} />
               <Text className="text-gray-500 text-xs font-semibold mt-2">
                 Improvements
               </Text>
-              <Text className="text-green-700 font-bold text-2xl">18</Text>
+              <Text className="text-green-700 font-bold text-2xl">
+                {userdata?.improvements || 0}
+              </Text>
             </View>
           </View>
         </View>
@@ -134,7 +151,7 @@ const Profile = () => {
 
           <TouchableOpacity
             onPress={handleLogout}
-            className="flex-row items-center bg-red-50 px-4 py-4 rounded-2xl border border-red-200"
+            className="flex-row items-center bg-red-50 px-4 py-4 mb-20 rounded-2xl border border-red-200"
             activeOpacity={0.7}
           >
             <View className="bg-red-100 p-3 rounded-full mr-3">

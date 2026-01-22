@@ -42,7 +42,7 @@ const AppContent: React.FC = () => {
           if (response.ok) {
             const data = await response.json();
             console.log('Fetched user data:', data);
-            dispatch(setuser(data));
+            dispatch(setuser(data.user));
           } else {
             console.error('Failed to fetch user data');
           }
