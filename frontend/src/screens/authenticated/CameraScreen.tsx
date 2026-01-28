@@ -4,6 +4,7 @@ import {
   Camera,
   useCameraDevice,
   useCameraPermission,
+  useCameraFormat,
 } from 'react-native-vision-camera';
 import {
   useNavigation,
@@ -20,6 +21,10 @@ const CameraScreen = () => {
   const [isAppActive, setIsAppActive] = useState(appState.current === 'active');
 
   const device = useCameraDevice('back');
+  const format = useCameraFormat(device, [
+    { photoResolution: { width: 640, height: 480 } },
+    { videoResolution: { width: 640, height: 480 } },
+  ]);
   const cameraRef = useRef<Camera>(null);
   const capturedPhotosRef = useRef<string[]>([]);
 
@@ -124,12 +129,14 @@ const CameraScreen = () => {
     try {
       if (capturedPhotosRef.current.length > 0) {
         await analyzeImagesWithOpenAI(capturedPhotosRef.current);
+      } else {
+        navigation.goBack();
       }
     } catch (error) {
       console.error('Error stopping recording:', error);
+      navigation.goBack();
     } finally {
       setIsProcessing(false);
-      navigation.goBack();
     }
   };
 
@@ -181,10 +188,16 @@ const CameraScreen = () => {
       const result = await response.json();
       console.log(result);
       if (result.choices && result.choices.length > 0) {
-        console.log('Analysis:', result.choices[0].message.content);
+        const content = result.choices[0].message.content;
+        console.log('Analysis:', content);
+        // @ts-ignore
+        navigation.navigate('Result', { result: content });
+      } else {
+        navigation.goBack();
       }
     } catch (error) {
       console.error('Error analyzing images with OpenAI:', error);
+      navigation.goBack();
     }
   };
 

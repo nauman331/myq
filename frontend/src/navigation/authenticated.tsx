@@ -1,8 +1,10 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { createStackNavigator } from '@react-navigation/stack';
 import { View, Platform } from 'react-native';
 import Home from '../screens/authenticated/Home';
 import Profile from '../screens/authenticated/Profile';
 import CameraScreen from '../screens/authenticated/CameraScreen';
+import ResultScreen from '../screens/authenticated/ResultScreen';
 import {
   Home as HomeIcon,
   User,
@@ -11,8 +13,9 @@ import {
 } from 'lucide-react-native';
 
 const Tab = createBottomTabNavigator();
+const Stack = createStackNavigator();
 
-export default function AuthenticatedStack() {
+function TabNavigator() {
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
@@ -105,5 +108,14 @@ export default function AuthenticatedStack() {
         }}
       />
     </Tab.Navigator>
+  );
+}
+
+export default function AuthenticatedStack() {
+  return (
+    <Stack.Navigator screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="MainTabs" component={TabNavigator} />
+      <Stack.Screen name="Result" component={ResultScreen} />
+    </Stack.Navigator>
   );
 }
