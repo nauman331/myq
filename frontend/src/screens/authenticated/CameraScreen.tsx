@@ -1,11 +1,15 @@
 import { View, Text, TouchableOpacity, AppState } from 'react-native';
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect, useCallback } from 'react';
 import {
   Camera,
   useCameraDevice,
   useCameraPermission,
 } from 'react-native-vision-camera';
-import { useNavigation, useIsFocused } from '@react-navigation/native';
+import {
+  useNavigation,
+  useIsFocused,
+  useFocusEffect,
+} from '@react-navigation/native';
 import RNFS from 'react-native-fs';
 import { openAIAPIKey } from '../../utils/exports';
 
@@ -20,11 +24,22 @@ const CameraScreen = () => {
   const capturedPhotosRef = useRef<string[]>([]);
 
   const [isRecording, setIsRecording] = useState(false);
-  const [countdown, setCountdown] = useState(10);
+  const [countdown, setCountdown] = useState(5);
   const [isCameraInitialized, setIsCameraInitialized] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [resetToken, setResetToken] = useState(0);
 
   const { hasPermission, requestPermission } = useCameraPermission();
+
+  useFocusEffect(
+    useCallback(() => {
+      capturedPhotosRef.current = [];
+      setIsRecording(false);
+      setIsProcessing(false);
+      setCountdown(5);
+      setResetToken(prev => prev + 1);
+    }, []),
+  );
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', nextAppState => {
@@ -94,7 +109,7 @@ const CameraScreen = () => {
   const startRecording = () => {
     console.log('Starting Recording Sequence');
     setIsRecording(true);
-    setCountdown(10);
+    setCountdown(5);
     capturedPhotosRef.current = [];
   };
 
@@ -135,7 +150,7 @@ const CameraScreen = () => {
           content: [
             {
               type: 'text',
-              text: 'Here is a sequence of 10 images captured over 10 seconds of a golf swing. Please analyze the form and provide feedback.',
+              text: 'Here is a sequence of 5 images captured over 5 seconds of a golf swing. Please analyze the form and provide feedback.',
             },
             ...base64Images.map(base64 => ({
               type: 'image_url',
@@ -159,7 +174,6 @@ const CameraScreen = () => {
           body: JSON.stringify({
             model: 'gpt-4o',
             messages: messages,
-            max_tokens: 500,
           }),
         },
       );
