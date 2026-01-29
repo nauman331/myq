@@ -1,6 +1,6 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createStackNavigator } from '@react-navigation/stack';
-import { View, Platform } from 'react-native';
+import { View, Platform, Text } from 'react-native';
 import Home from '../screens/authenticated/Home';
 import Profile from '../screens/authenticated/Profile';
 import CameraScreen from '../screens/authenticated/CameraScreen';
@@ -21,25 +21,27 @@ function TabNavigator() {
       screenOptions={({ route }) => ({
         headerShown: false,
         tabBarStyle: {
-          backgroundColor: '#eee',
-          height: Platform.OS === 'ios' ? 90 : 70,
-          paddingBottom: Platform.OS === 'ios' ? 30 : 10,
-          paddingTop: 10,
-          borderTopWidth: 1,
-          shadowOpacity: 0.1,
-          shadowRadius: 12,
+          backgroundColor: '#ffffff',
+          height: 70,
           position: 'absolute',
-          marginHorizontal: -12,
-          marginBottom: -12,
+          bottom: 10,
+          left: 20,
+          right: 20,
+          borderRadius: 35,
+          borderTopWidth: 0,
+          shadowColor: '#000',
+          shadowOffset: {
+            width: 0,
+            height: 10,
+          },
+          shadowOpacity: 0.1,
+          shadowRadius: 10,
+          elevation: 5,
+          paddingBottom: 0,
         },
         tabBarActiveTintColor: '#172554',
         tabBarInactiveTintColor: '#9CA3AF',
-        tabBarShowLabel: true,
-        tabBarLabelStyle: {
-          fontSize: 12,
-          fontWeight: '600',
-          marginTop: 4,
-        },
+        tabBarShowLabel: false,
         tabBarIcon: ({ focused, color }) => {
           let IconComponent;
           let iconSize = 24;
@@ -59,18 +61,29 @@ function TabNavigator() {
               style={{
                 alignItems: 'center',
                 justifyContent: 'center',
-                width: 44,
-                height: 44,
-                borderRadius: 22,
-                backgroundColor: focused ? '#dbeafe' : 'transparent',
+                width: 50,
+                height: 50,
+                borderRadius: 25,
+                backgroundColor: focused ? '#172554' : 'transparent',
+                transform: [{ translateY: 15 }],
+                shadowColor: focused ? '#172554' : 'transparent',
+                shadowOffset: { width: 0, height: 8 },
+                shadowOpacity: focused ? 0.3 : 0,
+                shadowRadius: 8,
+                elevation: focused ? 10 : 0,
               }}
             >
               {IconComponent && (
                 <IconComponent
                   size={iconSize}
-                  color={color}
+                  color={focused ? '#ffffff' : color}
                   strokeWidth={focused ? 2.5 : 2}
                 />
+              )}
+              {focused && (
+                <Text className="text-white text-xs mt-1 font-semibold">
+                  {route.name}
+                </Text>
               )}
             </View>
           );

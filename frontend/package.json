@@ -27,7 +27,6 @@
     "livekit-client": "^2.17.0",
     "lucide-react-native": "^0.561.0",
     "nativewind": "^4.2.1",
-    "openai": "^6.16.0",
     "react": "19.1.1",
     "react-native": "0.82.1",
     "react-native-alert-notification": "^0.4.2",

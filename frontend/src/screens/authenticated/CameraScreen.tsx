@@ -13,6 +13,7 @@ import {
 } from '@react-navigation/native';
 import RNFS from 'react-native-fs';
 import { openAIAPIKey } from '../../utils/exports';
+import { ALERT_TYPE, Toast } from 'react-native-alert-notification';
 
 const CameraScreen = () => {
   const navigation = useNavigation();
@@ -191,11 +192,21 @@ const CameraScreen = () => {
         const content = result.choices[0].message.content;
         console.log('Analysis:', content);
         // @ts-ignore
-        navigation.navigate('Result', { result: content });
+        navigation.navigate('Result' as never, { result: content });
       } else {
+        Toast.show({
+          type: ALERT_TYPE.DANGER,
+          title: 'Error',
+          textBody: 'Error analyzing images. Please try again.',
+        });
         navigation.goBack();
       }
     } catch (error) {
+      Toast.show({
+        type: ALERT_TYPE.DANGER,
+        title: 'Error',
+        textBody: 'Error analyzing images. Please try again.',
+      });
       console.error('Error analyzing images with OpenAI:', error);
       navigation.goBack();
     }
