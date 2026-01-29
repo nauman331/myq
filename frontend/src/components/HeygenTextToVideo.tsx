@@ -70,7 +70,7 @@ const HeygenTextToVideo: React.FC = () => {
               voice: {
                 type: 'text',
                 input_text: text,
-                voice_id: 'en_us-001',
+                voice_id: 'ydpaLlup5FP73DE3Z3JJ',
               },
             },
           ],
