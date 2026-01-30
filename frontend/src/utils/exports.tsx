@@ -1,6 +1,6 @@
 export const apiURL = 'https://myq-kj7lt.ondigitalocean.app';
 export const heygenAPIkey =
-  'sk_V2_hgu_kgwVKVhfKhk_HkPo6Yq39ZZeHqcwokhHMzGBqfkNx8JQ';
+  'sk_V2_hgu_k0h7pafiMvi_DWg8hsVEp9PMFMkc5HZIxqfLm7zWgWNo';
 export const heygenVideoAPIkey =
   'sk_V2_hgu_kf3kUVVm2cv_p1FxjAsUiAYX1WhoWKfuGfcINtc8w7fp';
 export const avatarID = '513fd1b7-7ef9-466d-9af2-344e51eeb833';

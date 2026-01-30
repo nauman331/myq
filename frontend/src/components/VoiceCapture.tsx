@@ -178,34 +178,24 @@ const VoiceCapture: React.FC<VoiceCaptureProps> = ({
   return (
     <View className="w-full items-center mb-4">
       <View className="items-center w-full">
-        {shouldListen && isInitialized && (
+        {shouldListen && isInitialized && !error && (
           <View className="bg-blue-50 px-6 py-4 rounded-2xl border-2 border-blue-200 mb-4 shadow-sm">
             <Text className="text-sm text-blue-950 font-semibold text-center">
               💬 Say "open camera" or "I am ready"
             </Text>
           </View>
         )}
-        {results.length > 0 && (
-          <View className="mt-2 items-center bg-purple-50 p-5 rounded-2xl border-2 border-purple-200 shadow-md w-full">
-            <Text className="text-lg font-bold mb-3 text-purple-800">
-              💬 You said:
-            </Text>
-            {results.map((result, index) => (
-              <View
-                key={index}
-                className="bg-white px-5 py-3 rounded-2xl mb-2 shadow-sm border border-purple-100 w-full"
-              >
-                <Text className="text-base text-center text-gray-800 font-medium">
-                  {result}
-                </Text>
-              </View>
-            ))}
-          </View>
-        )}
         {error ? (
-          <View className="mt-4 bg-red-50 px-5 py-4 rounded-2xl border-2 border-red-200 shadow-sm">
-            <Text className="text-red-600 text-sm font-semibold text-center">
-              ⚠️ {error}
+          <View className="mt-4 bg-red-50 px-5 py-4 rounded-2xl border-2 border-red-200 shadow-sm items-center">
+            <Text className="text-red-700 text-base font-semibold text-center mb-2">
+              Voice Not Recognized
+            </Text>
+            <Text
+              className="text-blue-700 text-base font-bold text-center bg-blue-100 px-4 py-2 rounded-xl mt-2"
+              onPress={() => navigation.navigate('Camera' as never)}
+              accessibilityRole="button"
+            >
+              Open Camera
             </Text>
           </View>
         ) : null}

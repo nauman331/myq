@@ -6,7 +6,7 @@ import '../../utils/polyfills';
 
 interface HeygenState {
   sessionId: string | null;
-  videoTrack: any;
+  videoTrackId: string | null; // Only store the track id (serializable)
   isConnected: boolean;
   isAvatarSpeaking: boolean;
   canUserSpeak: boolean;
@@ -16,7 +16,7 @@ interface HeygenState {
 
 const initialState: HeygenState = {
   sessionId: null,
-  videoTrack: null,
+  videoTrackId: null,
   isConnected: false,
   isAvatarSpeaking: false,
   canUserSpeak: false,
@@ -25,6 +25,7 @@ const initialState: HeygenState = {
 };
 
 let roomRef: Room | null = null;
+let videoTrackRef: Track | null = null; // Store the actual video track object outside Redux
 let accessTokenRef: string | null = null;
 let urlRef: string | null = null;
 
@@ -62,7 +63,7 @@ export const getSessionListAndClose = createAsyncThunk(
         await new Promise(resolve => setTimeout(resolve, 3000));
       }
     } catch (error) {
-      // ignore
+      console.error('[heygenSlice] getSessionListAndClose error:', error);
     }
   },
 );
@@ -104,6 +105,7 @@ export const createAvatarSession = createAsyncThunk(
       );
       return session_id;
     } catch (error: any) {
+      console.error('[heygenSlice] createAvatarSession error:', error);
       throw error;
     }
   },
@@ -130,7 +132,7 @@ export const startAvatarSession = createAsyncThunk(
         }),
       });
     } catch (error) {
-      // ignore
+      console.error('[heygenSlice] startAvatarSession error:', error);
     }
   },
 );
@@ -157,23 +159,27 @@ export const connectToLiveKit = createAsyncThunk(
         });
         room.on(RoomEvent.Disconnected, () => {
           dispatch(setIsConnected(false));
-          dispatch(setVideoTrack(null));
+          dispatch(setVideoTrackId(null));
+          videoTrackRef = null;
         });
         room.on(
           RoomEvent.TrackSubscribed,
           (track, publication, participant) => {
             if (track.kind === Track.Kind.Video) {
-              dispatch(setVideoTrack(track));
+              videoTrackRef = track;
+              dispatch(setVideoTrackId(track.sid ?? null));
             }
           },
         );
         room.on(RoomEvent.TrackUnsubscribed, track => {
           if (track.kind === Track.Kind.Video) {
-            dispatch(setVideoTrack(null));
+            videoTrackRef = null;
+            dispatch(setVideoTrackId(null));
           }
         });
         room.connect(url, token, { autoSubscribe: true }).then(() => resolve());
       } catch (error) {
+        console.error('[heygenSlice] connectToLiveKit error:', error);
         dispatch(setIsConnected(false));
         reject(error);
       }
@@ -208,6 +214,7 @@ export const sendInitialGreeting = createAsyncThunk(
         dispatch(setCanUserSpeak(true));
       }, estimatedDuration + 1000);
     } catch (error) {
+      console.error('[heygenSlice] sendInitialGreeting error:', error);
       dispatch(setIsAvatarSpeaking(false));
     }
   },
@@ -240,6 +247,7 @@ export const sendTextToAvatarSession = createAsyncThunk(
         dispatch(setCanUserSpeak(true));
       }, estimatedDuration + 1000);
     } catch (error) {
+      console.error('[heygenSlice] sendTextToAvatarSession error:', error);
       dispatch(setIsAvatarSpeaking(false));
       dispatch(setCanUserSpeak(true));
     }
@@ -253,8 +261,8 @@ const heygenSlice = createSlice({
     setSessionId(state, action: PayloadAction<string | null>) {
       state.sessionId = action.payload;
     },
-    setVideoTrack(state, action: PayloadAction<any>) {
-      state.videoTrack = action.payload;
+    setVideoTrackId(state, action: PayloadAction<string | null>) {
+      state.videoTrackId = action.payload;
     },
     setIsConnected(state, action: PayloadAction<boolean>) {
       state.isConnected = action.payload;
@@ -269,6 +277,7 @@ const heygenSlice = createSlice({
       (state as any).dynamicText = action.payload;
     },
     setError(state, action: PayloadAction<string | null>) {
+      console.error('[heygenSlice] setError:', action.payload);
       state.error = action.payload;
     },
   },
@@ -289,7 +298,7 @@ const heygenSlice = createSlice({
 
 export const {
   setSessionId,
-  setVideoTrack,
+  setVideoTrackId,
   setIsConnected,
   setIsAvatarSpeaking,
   setCanUserSpeak,
