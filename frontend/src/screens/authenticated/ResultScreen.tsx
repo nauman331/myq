@@ -1,15 +1,11 @@
-import React from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  SafeAreaView,
-  Alert,
-} from 'react-native';
+import React, { useEffect } from 'react';
+import { View, Text, TouchableOpacity, SafeAreaView } from 'react-native';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { MoveLeft } from 'lucide-react-native';
+import { useDispatch, useSelector } from 'react-redux';
+import type { AppDispatch } from '../../store/store';
+import { sendTextToAvatarSession } from '../../store/slices/heygenSlice';
 import HeygenSpeak from '../../components/HeygenSpeak';
-import { openAIAPIKey } from '../../utils/exports';
 import HeygenTextToVideo from '../../components/HeygenTextToVideo';
 
 type ResultScreenRouteProp = RouteProp<
@@ -23,6 +19,15 @@ const ResultScreen = () => {
   const navigation = useNavigation();
   const route = useRoute<ResultScreenRouteProp>();
   const { result } = route.params;
+  const dispatch = useDispatch<AppDispatch>();
+  const isConnected = useSelector((state: any) => state.heygen.isConnected);
+
+  // Speak result after session is connected
+  useEffect(() => {
+    if (isConnected && result) {
+      dispatch(sendTextToAvatarSession(result));
+    }
+  }, [isConnected, result, dispatch]);
 
   return (
     <SafeAreaView className="flex-1 bg-white">
