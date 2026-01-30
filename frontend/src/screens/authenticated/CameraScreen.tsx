@@ -4,7 +4,6 @@ import {
   Camera,
   useCameraDevice,
   useCameraPermission,
-  useCameraFormat,
 } from 'react-native-vision-camera';
 import {
   useNavigation,
@@ -14,6 +13,12 @@ import {
 import RNFS from 'react-native-fs';
 import { openAIAPIKey } from '../../utils/exports';
 import { ALERT_TYPE, Toast } from 'react-native-alert-notification';
+import ImageResizer from '@bam.tech/react-native-image-resizer';
+import { golfCoachPrompt } from '../../utils/prompts';
+
+// Helper to check if ImageResizer is available
+const isImageResizerAvailable =
+  ImageResizer && typeof ImageResizer.createResizedImage === 'function';
 
 const CameraScreen = () => {
   const navigation = useNavigation();
@@ -22,10 +27,6 @@ const CameraScreen = () => {
   const [isAppActive, setIsAppActive] = useState(appState.current === 'active');
 
   const device = useCameraDevice('back');
-  const format = useCameraFormat(device, [
-    { photoResolution: { width: 640, height: 480 } },
-    { videoResolution: { width: 640, height: 480 } },
-  ]);
   const cameraRef = useRef<Camera>(null);
   const capturedPhotosRef = useRef<string[]>([]);
 
@@ -33,7 +34,6 @@ const CameraScreen = () => {
   const [countdown, setCountdown] = useState(5);
   const [isCameraInitialized, setIsCameraInitialized] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
-  const [resetToken, setResetToken] = useState(0);
 
   const { hasPermission, requestPermission } = useCameraPermission();
 
@@ -43,7 +43,6 @@ const CameraScreen = () => {
       setIsRecording(false);
       setIsProcessing(false);
       setCountdown(5);
-      setResetToken(prev => prev + 1);
     }, []),
   );
 
@@ -105,9 +104,31 @@ const CameraScreen = () => {
           enableShutterSound: false,
         });
         console.log('Captured photo:', photo.path);
-        capturedPhotosRef.current.push(photo.path);
+
+        if (isImageResizerAvailable) {
+          try {
+            const resized = await ImageResizer.createResizedImage(
+              photo.path,
+              160,
+              120,
+              'JPEG',
+              30,
+            );
+            console.log('Resized photo:', resized.uri);
+            capturedPhotosRef.current.push(resized.uri);
+          } catch (resizeError) {
+            console.error(
+              'ImageResizer failed, using original image:',
+              resizeError,
+            );
+            capturedPhotosRef.current.push(photo.path);
+          }
+        } else {
+          console.warn('ImageResizer not available, using original image');
+          capturedPhotosRef.current.push(photo.path);
+        }
       } catch (error) {
-        console.error('Error capturing frame:', error);
+        console.error('Error capturing or resizing frame:', error);
       }
     }
   };
@@ -158,7 +179,7 @@ const CameraScreen = () => {
           content: [
             {
               type: 'text',
-              text: 'Here is a sequence of 5 images captured over 5 seconds of a golf swing. Please analyze the form and provide feedback.',
+              text: golfCoachPrompt,
             },
             ...base64Images.map(base64 => ({
               type: 'image_url',
@@ -247,11 +268,24 @@ const CameraScreen = () => {
       )}
 
       {isProcessing && (
-        <View className="absolute inset-0 bg-black/60 justify-center items-center z-50">
-          <Text className="text-white text-2xl font-bold mb-2">
-            Analyzing Swing...
-          </Text>
-          <Text className="text-gray-300">Please wait</Text>
+        <View className="absolute inset-0 bg-black/80 justify-center items-center z-50">
+          <View className="items-center">
+            {/* AI Loader Animation */}
+            <View className="flex-row items-end mb-6">
+              <View className="w-3 h-3 bg-emerald-400 rounded-full mx-1 animate-bounce" />
+              <View className="w-3 h-3 bg-cyan-400 rounded-full mx-1 animate-bounce" />
+              <View className="w-3 h-3 bg-indigo-400 rounded-full mx-1 animate-bounce" />
+            </View>
+            <Text className="text-white text-2xl font-extrabold mb-1 tracking-wide text-center animate-pulse">
+              AI is analyzing your swing
+            </Text>
+            <Text className="text-cyan-200 text-base font-medium text-center mb-2">
+              This may take a few moments...
+            </Text>
+            <Text className="text-gray-400 text-xs text-center mt-2">
+              Please wait while our AI reviews your video
+            </Text>
+          </View>
         </View>
       )}
 

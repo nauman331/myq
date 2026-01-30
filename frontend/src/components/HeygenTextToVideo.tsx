@@ -2,13 +2,12 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
-  TextInput,
   TouchableOpacity,
   ActivityIndicator,
   Alert,
 } from 'react-native';
 import Video from 'react-native-video';
-import { heygenAPIkey } from '../utils/exports';
+import { heygenVideoAPIkey } from '../utils/exports';
 
 const BASE_URL = 'https://api.heygen.com';
 
@@ -28,7 +27,6 @@ type VideoStatusResponse = {
 const POLLING_INTERVAL = 5000;
 
 const HeygenTextToVideo: React.FC = () => {
-  const [text, setText] = useState('');
   const [loading, setLoading] = useState(false);
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const pollingRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -45,11 +43,6 @@ const HeygenTextToVideo: React.FC = () => {
   }, []);
 
   const createVideo = async () => {
-    if (!text.trim()) {
-      Alert.alert('Validation', 'Please enter some text');
-      return;
-    }
-
     try {
       setLoading(true);
       setVideoUrl(null);
@@ -58,7 +51,7 @@ const HeygenTextToVideo: React.FC = () => {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-Api-Key': heygenAPIkey,
+          'X-Api-Key': heygenVideoAPIkey,
         },
         body: JSON.stringify({
           video_inputs: [
@@ -69,7 +62,8 @@ const HeygenTextToVideo: React.FC = () => {
               },
               voice: {
                 type: 'text',
-                input_text: text,
+                input_text:
+                  'Generate a video of a golf coach giving tips to improve your swing.',
                 voice_id: 'ydpaLlup5FP73DE3Z3JJ',
               },
             },
@@ -116,7 +110,7 @@ const HeygenTextToVideo: React.FC = () => {
           `${BASE_URL}/v1/video_status.get?video_id=${videoId}`,
           {
             headers: {
-              'X-Api-Key': heygenAPIkey,
+              'X-Api-Key': heygenVideoAPIkey,
             },
           },
         );
@@ -158,21 +152,7 @@ const HeygenTextToVideo: React.FC = () => {
   };
 
   return (
-    <View className="flex-1 p-4 bg-white">
-      <Text className="text-xl font-bold mb-3 text-gray-900">
-        HeyGen Text → Video
-      </Text>
-
-      <TextInput
-        value={text}
-        onChangeText={setText}
-        placeholder="Enter your script..."
-        multiline
-        className="border border-gray-300 rounded-lg p-3 min-h-[100px] text-base text-gray-800 mb-2"
-        textAlignVertical="top"
-        placeholderTextColor="#9ca3af"
-      />
-
+    <View className="p-4 bg-white">
       <TouchableOpacity
         className={`mt-4 bg-blue-600 py-3.5 rounded-lg items-center ${loading ? 'opacity-60' : ''}`}
         onPress={createVideo}

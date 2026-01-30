@@ -1,6 +1,9 @@
 /Users/test/Documents/myq/frontend/android/app/.cxx/Debug/411g476n/x86_64/CMakeFiles/appmodules.dir
 /Users/test/Documents/myq/frontend/android/app/.cxx/Debug/411g476n/x86_64/CMakeFiles/edit_cache.dir
 /Users/test/Documents/myq/frontend/android/app/.cxx/Debug/411g476n/x86_64/CMakeFiles/rebuild_cache.dir
+/Users/test/Documents/myq/frontend/android/app/.cxx/Debug/411g476n/x86_64/RNImageResizerSpec_autolinked_build/CMakeFiles/react_codegen_RNImageResizerSpec.dir
+/Users/test/Documents/myq/frontend/android/app/.cxx/Debug/411g476n/x86_64/RNImageResizerSpec_autolinked_build/CMakeFiles/edit_cache.dir
+/Users/test/Documents/myq/frontend/android/app/.cxx/Debug/411g476n/x86_64/RNImageResizerSpec_autolinked_build/CMakeFiles/rebuild_cache.dir
 /Users/test/Documents/myq/frontend/android/app/.cxx/Debug/411g476n/x86_64/rnasyncstorage_autolinked_build/CMakeFiles/react_codegen_rnasyncstorage.dir
 /Users/test/Documents/myq/frontend/android/app/.cxx/Debug/411g476n/x86_64/rnasyncstorage_autolinked_build/CMakeFiles/edit_cache.dir
 /Users/test/Documents/myq/frontend/android/app/.cxx/Debug/411g476n/x86_64/rnasyncstorage_autolinked_build/CMakeFiles/rebuild_cache.dir

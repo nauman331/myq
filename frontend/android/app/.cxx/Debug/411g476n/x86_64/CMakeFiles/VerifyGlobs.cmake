@@ -12,6 +12,31 @@ if(NOT "${NEW_GLOB}" STREQUAL "${OLD_GLOB}")
   file(TOUCH_NOCREATE "/Users/test/Documents/myq/frontend/android/app/.cxx/Debug/411g476n/x86_64/CMakeFiles/cmake.verify_globs")
 endif()
 
+# react_codegen_SRCS at /Users/test/Documents/myq/frontend/node_modules/@bam.tech/react-native-image-resizer/android/build/generated/source/codegen/jni/CMakeLists.txt:9 (file)
+file(GLOB NEW_GLOB LIST_DIRECTORIES true "/Users/test/Documents/myq/frontend/node_modules/@bam.tech/react-native-image-resizer/android/build/generated/source/codegen/jni/*.cpp")
+set(OLD_GLOB
+  "/Users/test/Documents/myq/frontend/node_modules/@bam.tech/react-native-image-resizer/android/build/generated/source/codegen/jni/RNImageResizerSpec-generated.cpp"
+  )
+if(NOT "${NEW_GLOB}" STREQUAL "${OLD_GLOB}")
+  message("-- GLOB mismatch!")
+  file(TOUCH_NOCREATE "/Users/test/Documents/myq/frontend/android/app/.cxx/Debug/411g476n/x86_64/CMakeFiles/cmake.verify_globs")
+endif()
+
+# react_codegen_SRCS at /Users/test/Documents/myq/frontend/node_modules/@bam.tech/react-native-image-resizer/android/build/generated/source/codegen/jni/CMakeLists.txt:9 (file)
+file(GLOB NEW_GLOB LIST_DIRECTORIES true "/Users/test/Documents/myq/frontend/node_modules/@bam.tech/react-native-image-resizer/android/build/generated/source/codegen/jni/react/renderer/components/RNImageResizerSpec/*.cpp")
+set(OLD_GLOB
+  "/Users/test/Documents/myq/frontend/node_modules/@bam.tech/react-native-image-resizer/android/build/generated/source/codegen/jni/react/renderer/components/RNImageResizerSpec/ComponentDescriptors.cpp"
+  "/Users/test/Documents/myq/frontend/node_modules/@bam.tech/react-native-image-resizer/android/build/generated/source/codegen/jni/react/renderer/components/RNImageResizerSpec/EventEmitters.cpp"
+  "/Users/test/Documents/myq/frontend/node_modules/@bam.tech/react-native-image-resizer/android/build/generated/source/codegen/jni/react/renderer/components/RNImageResizerSpec/Props.cpp"
+  "/Users/test/Documents/myq/frontend/node_modules/@bam.tech/react-native-image-resizer/android/build/generated/source/codegen/jni/react/renderer/components/RNImageResizerSpec/RNImageResizerSpecJSI-generated.cpp"
+  "/Users/test/Documents/myq/frontend/node_modules/@bam.tech/react-native-image-resizer/android/build/generated/source/codegen/jni/react/renderer/components/RNImageResizerSpec/ShadowNodes.cpp"
+  "/Users/test/Documents/myq/frontend/node_modules/@bam.tech/react-native-image-resizer/android/build/generated/source/codegen/jni/react/renderer/components/RNImageResizerSpec/States.cpp"
+  )
+if(NOT "${NEW_GLOB}" STREQUAL "${OLD_GLOB}")
+  message("-- GLOB mismatch!")
+  file(TOUCH_NOCREATE "/Users/test/Documents/myq/frontend/android/app/.cxx/Debug/411g476n/x86_64/CMakeFiles/cmake.verify_globs")
+endif()
+
 # react_codegen_SRCS at /Users/test/Documents/myq/frontend/node_modules/@react-native-async-storage/async-storage/android/build/generated/source/codegen/jni/CMakeLists.txt:9 (file)
 file(GLOB NEW_GLOB LIST_DIRECTORIES true "/Users/test/Documents/myq/frontend/node_modules/@react-native-async-storage/async-storage/android/build/generated/source/codegen/jni/*.cpp")
 set(OLD_GLOB

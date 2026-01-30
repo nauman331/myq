@@ -202,7 +202,7 @@ export const sendInitialGreeting = createAsyncThunk(
         }),
       });
       const words = text.split(' ').length;
-      const estimatedDuration = (words / 100) * 60 * 1000;
+      const estimatedDuration = (words / 150) * 60 * 1000;
       setTimeout(() => {
         dispatch(setIsAvatarSpeaking(false));
         dispatch(setCanUserSpeak(true));

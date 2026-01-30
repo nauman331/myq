@@ -1,3 +1,4 @@
+/Users/test/Documents/myq/frontend/node_modules/@bam.tech/react-native-image-resizer/android/build/generated/source/codegen/jni/CMakeLists.txt
 /Users/test/Documents/myq/frontend/node_modules/@react-native-async-storage/async-storage/android/build/generated/source/codegen/jni/CMakeLists.txt
 /Users/test/Documents/myq/frontend/node_modules/@react-native-voice/voice/android/build/generated/source/codegen/jni/CMakeLists.txt
 /Users/test/Documents/myq/frontend/node_modules/react-native-gesture-handler/android/build/generated/source/codegen/jni/CMakeLists.txt

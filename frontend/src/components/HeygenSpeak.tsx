@@ -1,4 +1,4 @@
-import { View, Text, ActivityIndicator } from 'react-native';
+import { View, Text, ActivityIndicator, TouchableOpacity } from 'react-native';
 import React, { useEffect } from 'react';
 import { VideoView } from '@livekit/react-native';
 import VoiceCapture from './VoiceCapture';
@@ -134,9 +134,12 @@ const HeygenSpeak: React.FC<HeygenSpeakProps> = ({
                   <Text className="text-red-500 font-bold text-lg text-center mt-4">
                     Connection error
                   </Text>
-                  <Text className="text-gray-600 text-center mt-2">
-                    Please refresh your screen
-                  </Text>
+                  <TouchableOpacity
+                    className="mt-4 bg-red-500 px-4 py-2 rounded-lg"
+                    onPress={() => dispatch(initializeHeygenSession())}
+                  >
+                    <Text className="text-white font-semibold">Retry</Text>
+                  </TouchableOpacity>
                 </View>
               )}
             </View>

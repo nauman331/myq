@@ -44,6 +44,7 @@ endif()
 
 if(NOT CMAKE_INSTALL_LOCAL_ONLY)
   # Include the install script for each subdirectory.
+  include("/Users/test/Documents/myq/frontend/android/app/.cxx/Debug/411g476n/armeabi-v7a/RNImageResizerSpec_autolinked_build/cmake_install.cmake")
   include("/Users/test/Documents/myq/frontend/android/app/.cxx/Debug/411g476n/armeabi-v7a/rnasyncstorage_autolinked_build/cmake_install.cmake")
   include("/Users/test/Documents/myq/frontend/android/app/.cxx/Debug/411g476n/armeabi-v7a/RNVoiceSpec_autolinked_build/cmake_install.cmake")
   include("/Users/test/Documents/myq/frontend/android/app/.cxx/Debug/411g476n/armeabi-v7a/rngesturehandler_codegen_autolinked_build/cmake_install.cmake")
