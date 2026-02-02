@@ -4,9 +4,11 @@ import { AudioSession } from '@livekit/react-native';
 import { avatarID, heygenAPIkey } from '../../utils/exports';
 import '../../utils/polyfills';
 
+import type { VideoTrack } from 'livekit-client';
+
 interface HeygenState {
   sessionId: string | null;
-  videoTrackId: string | null; // Only store the track id (serializable)
+  videoTrack: any;
   isConnected: boolean;
   isAvatarSpeaking: boolean;
   canUserSpeak: boolean;
@@ -16,7 +18,7 @@ interface HeygenState {
 
 const initialState: HeygenState = {
   sessionId: null,
-  videoTrackId: null,
+  videoTrack: null,
   isConnected: false,
   isAvatarSpeaking: false,
   canUserSpeak: false,
@@ -25,7 +27,7 @@ const initialState: HeygenState = {
 };
 
 let roomRef: Room | null = null;
-let videoTrackRef: Track | null = null; // Store the actual video track object outside Redux
+let videoTrackRef: VideoTrack | null = null;
 let accessTokenRef: string | null = null;
 let urlRef: string | null = null;
 
@@ -159,22 +161,22 @@ export const connectToLiveKit = createAsyncThunk(
         });
         room.on(RoomEvent.Disconnected, () => {
           dispatch(setIsConnected(false));
-          dispatch(setVideoTrackId(null));
+          dispatch(setVideoTrack(null));
           videoTrackRef = null;
         });
         room.on(
           RoomEvent.TrackSubscribed,
           (track, publication, participant) => {
             if (track.kind === Track.Kind.Video) {
-              videoTrackRef = track;
-              dispatch(setVideoTrackId(track.sid ?? null));
+              videoTrackRef = track as VideoTrack;
+              dispatch(setVideoTrack(track as VideoTrack));
             }
           },
         );
         room.on(RoomEvent.TrackUnsubscribed, track => {
           if (track.kind === Track.Kind.Video) {
             videoTrackRef = null;
-            dispatch(setVideoTrackId(null));
+            dispatch(setVideoTrack(null));
           }
         });
         room.connect(url, token, { autoSubscribe: true }).then(() => resolve());
@@ -261,8 +263,8 @@ const heygenSlice = createSlice({
     setSessionId(state, action: PayloadAction<string | null>) {
       state.sessionId = action.payload;
     },
-    setVideoTrackId(state, action: PayloadAction<string | null>) {
-      state.videoTrackId = action.payload;
+    setVideoTrack(state, action: PayloadAction<any>) {
+      state.videoTrack = action.payload;
     },
     setIsConnected(state, action: PayloadAction<boolean>) {
       state.isConnected = action.payload;
@@ -298,7 +300,7 @@ const heygenSlice = createSlice({
 
 export const {
   setSessionId,
-  setVideoTrackId,
+  setVideoTrack,
   setIsConnected,
   setIsAvatarSpeaking,
   setCanUserSpeak,

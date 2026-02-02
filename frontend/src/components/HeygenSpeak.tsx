@@ -31,7 +31,6 @@ const HeygenSpeak: React.FC<HeygenSpeakProps> = ({
     if (speakOnMount) {
       dispatch(initializeHeygenSession());
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [text, speakOnMount]);
 
   if (isLoading && !isConnected) {

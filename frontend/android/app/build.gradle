@@ -76,7 +76,14 @@ android {
     ndkVersion rootProject.ext.ndkVersion
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
-
+    signingConfigs {
+    release {
+      storeFile file('my-release-key.keystore')
+      storePassword 'Nauman786%'
+      keyAlias 'your_key_alias'
+      keyPassword 'Nauman786%'
+    }
+  }
     namespace "com.frontend"
     defaultConfig {
         applicationId "com.frontend"
@@ -100,6 +107,7 @@ android {
         release {
             // Caution! In production, you need to generate your own keystore file.
             // see https://reactnative.dev/docs/signed-apk-android.
+            signingConfig signingConfigs.release
             signingConfig signingConfigs.debug
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
