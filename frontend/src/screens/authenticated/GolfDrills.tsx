@@ -5,93 +5,85 @@ import {
   TouchableOpacity,
   Dimensions,
   StatusBar,
+  ImageBackground,
 } from 'react-native';
 import React from 'react';
-import initialscreenimage from '../../assets/logo.png';
+import backgroundimg from '../../assets/golf-coach.jpg';
 
 const GolfDrills: React.FC<{ navigation: any }> = ({ navigation }) => {
   const { height } = Dimensions.get('window');
 
   return (
-    <View className="flex-1 bg-blue-950">
+    <ImageBackground
+      source={backgroundimg}
+      className="flex-1 w-full h-full"
+      resizeMode="cover"
+    >
       <StatusBar barStyle="dark-content" />
 
-      {/* Top Section - Logo and Branding */}
-      <View className="flex-1 items-center justify-center px-8">
-        <View className="items-center">
-          <View className="bg-white rounded-full h-32 w-32 p-1 shadow-lg mb-8">
-            <Image
-              source={initialscreenimage}
-              className="w-full h-full object-contain rounded-full"
-              style={{ resizeMode: 'contain' }}
-            />
-          </View>
-          <Text className="text-4xl font-bold text-white text-center mb-3">
-            MyQ Golf
-          </Text>
-          <Text className="text-lg text-sky-200 text-center">
-            Your Personal AI Golf Coach
-          </Text>
-        </View>
+      {/* Overlay Title */}
+      <View
+        className="absolute left-0 right-0 items-center z-20"
+        style={{ top: 60 }}
+      >
+        <Text
+          className="text-bg-primary font-bold text-4xl mt-10"
+          style={{
+            textShadowColor: '#000',
+            textShadowOffset: { width: 0, height: 2 },
+            textShadowRadius: 8,
+            letterSpacing: 1,
+          }}
+        >
+          MyQ Golf Academy
+        </Text>
       </View>
 
+      {/* Main Content Section */}
       <View
+        className="w-full bg-bg-primary rounded-t-[32px] px-8 py-10 shadow-2xl mt-auto"
         style={{ minHeight: height * 0.5 }}
-        className="w-full bg-white rounded-t-[32px] px-8 py-10 shadow-2xl"
       >
         <View className="mb-8">
-          <Text className="text-2xl font-bold text-gray-900 text-center leading-tight mb-4">
-            Learn Golf with AI-Powered Coaching
-          </Text>
-          <Text className="text-base text-gray-600 text-center leading-relaxed">
-            Just play your game! Our AI instructor analyzes your performance in
-            real-time and provides personalized feedback to help you improve.
+          <Text className="text-2xl font-bold text-gray-900 text-left leading-tight">
+            Today's Golf Drills
           </Text>
         </View>
-
-        <View className="flex-row justify-center mb-10 flex-wrap gap-2">
-          <View className="bg-blue-50 px-4 py-2 rounded-full">
-            <Text className="text-blue-700 font-medium text-sm">
-              📹 Video Analysis
-            </Text>
-          </View>
-          <View className="bg-green-50 px-4 py-2 rounded-full">
-            <Text className="text-green-700 font-medium text-sm">
-              🎯 Instant Feedback
-            </Text>
-          </View>
-          <View className="bg-purple-50 px-4 py-2 rounded-full">
-            <Text className="text-purple-700 font-medium text-sm">
-              📊 Progress Tracking
-            </Text>
-          </View>
+        <View className="items-center w-full bg-white rounded-lg p-4 shadow-md flex-row justify-between">
+          <Text className="text-2xl font-extrabold text-gray-800">
+            Putting Practice
+          </Text>
+          <TouchableOpacity
+            className="bg-accent-blue rounded-lg py-3 px-8"
+            onPress={() => navigation.navigate('Camera')}
+          >
+            <Text className="text-white text-lg font-semibold">Start</Text>
+          </TouchableOpacity>
+        </View>
+        <View className="items-center w-full bg-white rounded-lg p-4 shadow-md flex-row justify-between mt-5">
+          <Text className="text-2xl font-extrabold text-gray-800">
+            Swing Analysis
+          </Text>
+          <TouchableOpacity
+            className="bg-accent-blue rounded-lg py-3 px-8"
+            onPress={() => navigation.navigate('Camera')}
+          >
+            <Text className="text-white text-lg font-semibold">Analyze</Text>
+          </TouchableOpacity>
         </View>
 
-        <View className="space-y-3">
-          <TouchableOpacity
-            onPress={() => navigation.navigate('SignIn')}
-            className="bg-blue-950 px-8 py-4 w-full rounded-2xl shadow-md active:bg-blue-900"
-            activeOpacity={0.8}
-          >
-            <Text className="text-white font-bold text-center text-lg">
-              Get Started
-            </Text>
-          </TouchableOpacity>
+        <Text className="font-extrabold text-2xl mt-8">Training Tips</Text>
 
-          <TouchableOpacity
-            onPress={() => {
-              console.log('Learn More pressed');
-            }}
-            className="bg-gray-200 mt-5 px-8 py-4 w-full rounded-2xl active:bg-gray-300"
-            activeOpacity={0.8}
-          >
-            <Text className="text-gray-800 font-semibold text-center text-lg">
-              Learn More
-            </Text>
-          </TouchableOpacity>
+        <View className="flex-row items-center justify-between w-full gap-2 mt-5">
+          <View className="bg-white py-5 shadow-lg rounded-lg w-[48%]">
+            <Text className="font-bold text-center">Bunker Shots</Text>
+          </View>
+          <View className="bg-white py-5 shadow-lg rounded-lg w-[48%]">
+            <Text className="font-bold text-center">Course Strategy</Text>
+          </View>
         </View>
       </View>
-    </View>
+    </ImageBackground>
   );
 };
 

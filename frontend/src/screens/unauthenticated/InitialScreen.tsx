@@ -4,7 +4,7 @@ import logo from '../../assets/logo-remove.png';
 
 const InitialScreen: React.FC = ({ navigation }: any) => {
   return (
-    <View className="bg-bg-primary min-h-screen flex-1 items-center p-5">
+    <View className="bg-bg-primary flex-1 items-center p-5">
       <Image
         source={logo}
         className="h-32 mt-32 mb-8"

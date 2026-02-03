@@ -9,7 +9,7 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        'bg-primary': '#F6F8FB',
+        'bg-primary': '#F4F6FA',
         'text-primary': '#1F2937',
         'text-secondary': '#6B7280',
         'accent-blue': '#2563EB',

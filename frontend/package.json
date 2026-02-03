@@ -20,7 +20,6 @@
     "@react-native-async-storage/async-storage": "^2.2.0",
     "@react-native-voice/voice": "git+https://github.com/react-native-voice/voice#master",
     "@react-native/new-app-screen": "0.82.1",
-    "@react-navigation/bottom-tabs": "^7.8.12",
     "@react-navigation/native": "^7.1.25",
     "@react-navigation/stack": "^7.6.12",
     "@reduxjs/toolkit": "^2.11.2",
