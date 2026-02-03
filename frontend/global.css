@@ -1,31 +1,3 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-/* 
-
-Use a neutral, modern base:
-
-Primary background
-•
-Soft off-white: #F6F8FB
-•
-Or light neutral grey: #F4F6FA
-
-Text
-•
-Primary text: #1F2937
-•
-Secondary text: #6B7280
-
-Accent (very minimal)
-•
-Neutral accent blue: #2563EB
-(used only for buttons/icons) */
-
-:root {
-    --color-bg-primary: #F6F8FB;
-    --color-text-primary: #1F2937;
-    --color-text-secondary: #6B7280;
-    --color-accent-blue: #2563EB;
-}
