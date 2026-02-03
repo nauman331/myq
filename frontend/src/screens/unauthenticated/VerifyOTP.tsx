@@ -112,14 +112,13 @@ const VerifyOTP: React.FC<{ navigation: any; route: any }> = ({
         </TouchableOpacity>
 
         <View className="items-center">
-          <View className="bg-white rounded-full h-24 w-24 p-1 shadow-lg mb-4">
-            <Image
-              className="h-full w-full rounded-full"
-              source={LogoImage}
-              alt="MYQ Logo"
-            />
+          <View className="bg-bg-primary rounded-full h-28 w-28 p-0.5 shadow-lg flex items-center justify-center mb-4">
+            <Text className="text-4xl font-bold text-accent-blue">MyQ</Text>
+            <Text className="text-xs mt-1 text-accent-blue font-bold">
+              Golf Academy
+            </Text>
           </View>
-          <Text className="text-3xl font-bold text-white mb-2">
+          <Text className="text-3xl font-bold text-bg-primary  mb-2">
             Verify Email
           </Text>
           <Text className="text-lg text-sky-200 text-center px-4">
@@ -131,7 +130,7 @@ const VerifyOTP: React.FC<{ navigation: any; route: any }> = ({
       {/* Content Card */}
       <ScrollView
         showsVerticalScrollIndicator={false}
-        className="flex-1 bg-white rounded-t-[32px] px-6 pt-8"
+        className="flex-1 bg-bg-primary rounded-t-[32px] px-6 pt-8"
       >
         <View className="bg-blue-50 p-4 rounded-2xl mb-6">
           <Text className="text-blue-950 font-semibold text-center mb-2">
@@ -165,7 +164,7 @@ const VerifyOTP: React.FC<{ navigation: any; route: any }> = ({
           className={`mt-6 rounded-2xl h-14 items-center justify-center shadow-md ${isVerifying ? 'bg-blue-900' : 'bg-blue-950'}`}
           activeOpacity={0.8}
         >
-          <Text className="text-white font-bold text-lg">
+          <Text className="text-bg-primary font-bold text-lg">
             {isVerifying ? 'Verifying...' : 'Verify Code'}
           </Text>
         </TouchableOpacity>

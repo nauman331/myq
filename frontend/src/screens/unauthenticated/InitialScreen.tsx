@@ -26,7 +26,7 @@ const InitialScreen: React.FC = ({ navigation }: any) => {
         </TouchableOpacity>
       </View>
 
-      <View className="h-0.5 w-full bg-gray-200 mt-36" />
+      <View className="h-0.5 w-full bg-gray-200 mt-32" />
       <TouchableOpacity onPress={() => navigation.navigate('ForgotPassword')}>
         <Text className="text-accent-blue font-semibold text-lg mt-5">
           Forgot Password?

@@ -9,7 +9,6 @@ import {
 } from 'react-native';
 import React, { useState, useEffect } from 'react';
 import { ArrowLeft, Mail, Lock, Eye, EyeClosed } from 'lucide-react-native';
-import LogoImage from '../../assets/logo.png';
 import { useSubmit } from '../../apiHooks/useSubmit';
 import { ALERT_TYPE, Toast } from 'react-native-alert-notification';
 
@@ -200,7 +199,7 @@ const ForgotPassword: React.FC<{ navigation: any }> = ({ navigation }) => {
   const headerContent = getHeaderContent();
 
   return (
-    <View className="flex-1 bg-blue-950">
+    <View className="flex-1 bg-accent-blue">
       <StatusBar barStyle="light-content" />
 
       {/* Header */}
@@ -213,14 +212,13 @@ const ForgotPassword: React.FC<{ navigation: any }> = ({ navigation }) => {
         </TouchableOpacity>
 
         <View className="items-center">
-          <View className="bg-white rounded-full h-24 w-24 p-1 shadow-lg mb-4">
-            <Image
-              className="h-full w-full rounded-full"
-              source={LogoImage}
-              alt="MYQ Logo"
-            />
+          <View className="bg-bg-primary rounded-full h-28 w-28 p-0.5 shadow-lg flex items-center justify-center mb-4">
+            <Text className="text-4xl font-bold text-accent-blue">MyQ</Text>
+            <Text className="text-xs mt-1 text-accent-blue font-bold">
+              Golf Academy
+            </Text>
           </View>
-          <Text className="text-3xl font-bold text-white mb-2">
+          <Text className="text-3xl font-bold text-bg-primary mb-2">
             {headerContent?.title}
           </Text>
           <Text className="text-lg text-sky-200 text-center px-4">
@@ -232,7 +230,7 @@ const ForgotPassword: React.FC<{ navigation: any }> = ({ navigation }) => {
       {/* Content Card */}
       <ScrollView
         showsVerticalScrollIndicator={false}
-        className="flex-1 bg-white rounded-t-[32px] px-6 pt-8"
+        className="flex-1 bg-bg-primary rounded-t-[32px] px-6 pt-8"
       >
         {/* Step 1: Email Input */}
         {step === 1 && (
@@ -258,10 +256,10 @@ const ForgotPassword: React.FC<{ navigation: any }> = ({ navigation }) => {
             <TouchableOpacity
               onPress={handleSendOTP}
               disabled={isSendingOTP}
-              className={`mt-6 rounded-2xl h-14 items-center justify-center shadow-md ${isSendingOTP ? 'bg-blue-900' : 'bg-blue-950'}`}
+              className={`mt-6 rounded-2xl h-14 items-center justify-center shadow-md ${isSendingOTP ? 'bg-blue-900' : 'bg-accent-blue'}`}
               activeOpacity={0.8}
             >
-              <Text className="text-white font-bold text-lg">
+              <Text className="text-bg-primary font-bold text-lg">
                 {isSendingOTP ? 'Sending...' : 'Send Verification Code'}
               </Text>
             </TouchableOpacity>
@@ -272,7 +270,7 @@ const ForgotPassword: React.FC<{ navigation: any }> = ({ navigation }) => {
         {step === 2 && (
           <>
             <View className="bg-blue-50 p-4 rounded-2xl mb-6">
-              <Text className="text-blue-950 font-semibold text-center mb-2">
+              <Text className="text-accent-blue font-semibold text-center mb-2">
                 📧 Code Sent
               </Text>
               <Text className="text-gray-600 text-center text-sm">
@@ -284,7 +282,7 @@ const ForgotPassword: React.FC<{ navigation: any }> = ({ navigation }) => {
               <Text className="font-semibold text-gray-700 mb-2">
                 Verification Code
               </Text>
-              <View className="bg-gray-50 px-4 h-16 rounded-2xl border-2 border-blue-950 items-center justify-center">
+              <View className="bg-gray-50 px-4 h-16 rounded-2xl border-2 border-accent-blue items-center justify-center">
                 <TextInput
                   value={otp}
                   onChangeText={text => setOtp(text)}
@@ -292,7 +290,7 @@ const ForgotPassword: React.FC<{ navigation: any }> = ({ navigation }) => {
                   placeholderTextColor="#9ca3af"
                   keyboardType="number-pad"
                   maxLength={6}
-                  className="w-full text-center font-bold text-blue-950 text-2xl tracking-[8px]"
+                  className="w-full text-center font-bold text-accent-blue text-2xl tracking-[8px]"
                 />
               </View>
             </View>
@@ -300,10 +298,10 @@ const ForgotPassword: React.FC<{ navigation: any }> = ({ navigation }) => {
             <TouchableOpacity
               onPress={handleVerifyOTP}
               disabled={isVerifyingOTP}
-              className={`mt-6 rounded-2xl h-14 items-center justify-center shadow-md ${isVerifyingOTP ? 'bg-blue-900' : 'bg-blue-950'}`}
+              className={`mt-6 rounded-2xl h-14 items-center justify-center shadow-md ${isVerifyingOTP ? 'bg-blue-900' : 'bg-accent-blue'}`}
               activeOpacity={0.8}
             >
-              <Text className="text-white font-bold text-lg">
+              <Text className="text-bg-primary font-bold text-lg">
                 {isVerifyingOTP ? 'Verifying...' : 'Verify Code'}
               </Text>
             </TouchableOpacity>
@@ -313,7 +311,7 @@ const ForgotPassword: React.FC<{ navigation: any }> = ({ navigation }) => {
                 <View className="bg-gray-100 px-6 py-3 rounded-full">
                   <Text className="text-gray-600 font-medium">
                     Resend code in{' '}
-                    <Text className="text-blue-950 font-bold">
+                    <Text className="text-accent-blue font-bold">
                       {formatTime(timer)}
                     </Text>
                   </Text>
@@ -325,7 +323,7 @@ const ForgotPassword: React.FC<{ navigation: any }> = ({ navigation }) => {
                   className="bg-blue-50 px-6 py-3 rounded-full"
                   activeOpacity={0.8}
                 >
-                  <Text className="text-blue-950 font-bold">
+                  <Text className="text-accent-blue font-bold">
                     {isSendingOTP ? 'Sending...' : '🔄 Resend Code'}
                   </Text>
                 </TouchableOpacity>
@@ -390,7 +388,7 @@ const ForgotPassword: React.FC<{ navigation: any }> = ({ navigation }) => {
             </View>
 
             <View className="bg-blue-50 p-3 rounded-2xl mt-4">
-              <Text className="text-blue-950 font-medium text-sm text-center">
+              <Text className="text-accent-blue font-medium text-sm text-center">
                 🔒 Password must be at least 6 characters
               </Text>
             </View>
@@ -398,10 +396,10 @@ const ForgotPassword: React.FC<{ navigation: any }> = ({ navigation }) => {
             <TouchableOpacity
               onPress={handleResetPassword}
               disabled={isResettingPassword}
-              className={`mt-6 rounded-2xl h-14 items-center justify-center shadow-md ${isResettingPassword ? 'bg-blue-900' : 'bg-blue-950'}`}
+              className={`mt-6 rounded-2xl h-14 items-center justify-center shadow-md ${isResettingPassword ? 'bg-blue-900' : 'bg-accent-blue'}`}
               activeOpacity={0.8}
             >
-              <Text className="text-white font-bold text-lg">
+              <Text className="text-bg-primary font-bold text-lg">
                 {isResettingPassword ? 'Resetting...' : 'Reset Password'}
               </Text>
             </TouchableOpacity>
@@ -413,7 +411,7 @@ const ForgotPassword: React.FC<{ navigation: any }> = ({ navigation }) => {
             Remember your password?{' '}
           </Text>
           <TouchableOpacity onPress={() => navigation.navigate('SignIn')}>
-            <Text className="text-blue-950 font-bold">Sign In</Text>
+            <Text className="text-accent-blue font-bold">Sign In</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>

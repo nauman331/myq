@@ -9,7 +9,6 @@ import {
 } from 'react-native';
 import React, { useState } from 'react';
 import { ArrowLeft, Mail, Lock, Eye, EyeClosed } from 'lucide-react-native';
-import LogoImage from '../../assets/logo.png';
 import { useDispatch } from 'react-redux';
 import { login } from '../../store/slices/authSlice';
 import { useSubmit } from '../../apiHooks/useSubmit';
@@ -52,7 +51,7 @@ const SignIn: React.FC<{ navigation: any }> = ({ navigation }) => {
   };
 
   return (
-    <View className="flex-1 bg-blue-950">
+    <View className="flex-1 bg-accent-blue">
       <StatusBar barStyle="light-content" />
 
       {/* Header */}
@@ -65,14 +64,13 @@ const SignIn: React.FC<{ navigation: any }> = ({ navigation }) => {
         </TouchableOpacity>
 
         <View className="items-center">
-          <View className="bg-white rounded-full h-24 w-24 p-1 shadow-lg mb-4">
-            <Image
-              className="h-full w-full rounded-full"
-              source={LogoImage}
-              alt="MYQ Logo"
-            />
+          <View className="bg-bg-primary rounded-full h-28 w-28 p-0.5 shadow-lg flex items-center justify-center mb-4">
+            <Text className="text-4xl font-bold text-accent-blue">MyQ</Text>
+            <Text className="text-xs mt-1 text-accent-blue font-bold">
+              Golf Academy
+            </Text>
           </View>
-          <Text className="text-3xl font-bold text-white mb-2">
+          <Text className="text-3xl font-bold text-bg-primary mb-2">
             Welcome Back
           </Text>
           <Text className="text-lg text-sky-200">
@@ -84,7 +82,7 @@ const SignIn: React.FC<{ navigation: any }> = ({ navigation }) => {
       {/* Content Card */}
       <ScrollView
         showsVerticalScrollIndicator={false}
-        className="flex-1 bg-white rounded-t-[32px] px-6 pt-8"
+        className="flex-1 bg-bg-primary rounded-t-[32px] px-6 pt-8"
       >
         <View className="mt-4">
           <Text className="font-semibold text-gray-700 mb-2">Email</Text>
@@ -127,13 +125,15 @@ const SignIn: React.FC<{ navigation: any }> = ({ navigation }) => {
           onPress={() => navigation.navigate('ForgotPassword')}
           className="mt-4 self-end"
         >
-          <Text className="text-blue-950 font-semibold">Forgot Password?</Text>
+          <Text className="text-accent-blue font-semibold">
+            Forgot Password?
+          </Text>
         </TouchableOpacity>
 
         <TouchableOpacity
           onPress={Login}
           disabled={isPending}
-          className={`mt-6 rounded-2xl h-14 items-center justify-center shadow-md ${isPending ? 'bg-blue-900' : 'bg-blue-950'}`}
+          className={`mt-6 rounded-2xl h-14 items-center justify-center shadow-md ${isPending ? 'bg-blue-900' : 'bg-accent-blue'}`}
           activeOpacity={0.8}
         >
           <Text className="text-white font-bold text-lg">
@@ -152,7 +152,7 @@ const SignIn: React.FC<{ navigation: any }> = ({ navigation }) => {
             Don't have an account?{' '}
           </Text>
           <TouchableOpacity onPress={() => navigation.navigate('SignUp')}>
-            <Text className="text-blue-950 font-bold">Sign Up</Text>
+            <Text className="text-accent-blue font-bold">Sign Up</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
