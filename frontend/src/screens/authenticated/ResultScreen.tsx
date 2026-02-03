@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { View, Text, TouchableOpacity, SafeAreaView } from 'react-native';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
+import Header from '../../components/Header';
 import { MoveLeft } from 'lucide-react-native';
 import { useDispatch, useSelector } from 'react-redux';
 import type { AppDispatch } from '../../store/store';
@@ -31,6 +32,7 @@ const ResultScreen = () => {
 
   return (
     <SafeAreaView className="flex-1 bg-white">
+      <Header onProfilePress={() => navigation.navigate('Profile')} />
       <View className="flex-row items-center p-4 border-b border-gray-200">
         <TouchableOpacity
           onPress={() => navigation.goBack()}

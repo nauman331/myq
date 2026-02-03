@@ -38,7 +38,7 @@ const HeygenSpeak: React.FC<HeygenSpeakProps> = ({
   }
 
   return (
-    <View className="flex-1 bg-blue-950">
+    <View className="flex-1 bg-accent-blue">
       {/* Header */}
       <View className="px-6 pt-12 pb-6">
         <View className="items-center">
