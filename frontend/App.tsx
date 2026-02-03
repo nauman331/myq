@@ -57,7 +57,7 @@ const AppContent: React.FC = () => {
   return (
     <SafeAreaProvider>
       <NavigationContainer>
-        <View className="flex-1 rounded-md">
+        <View className="flex-1 rounded-md ">
           <AlertNotificationRoot>
             <CombinedNav />
           </AlertNotificationRoot>
