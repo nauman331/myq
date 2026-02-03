@@ -2,7 +2,9 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Use a neutral, modern base:
+/* 
+
+Use a neutral, modern base:
 
 Primary background
 •
@@ -21,7 +23,7 @@ Accent (very minimal)
 Neutral accent blue: #2563EB
 (used only for buttons/icons) */
 
-setting variables to use throughout the CSS:root {
+:root {
     --color-bg-primary: #F6F8FB;
     --color-text-primary: #1F2937;
     --color-text-secondary: #6B7280;
