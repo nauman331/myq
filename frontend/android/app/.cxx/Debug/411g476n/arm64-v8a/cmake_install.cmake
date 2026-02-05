@@ -42,6 +42,21 @@ if(NOT DEFINED CMAKE_OBJDUMP)
   set(CMAKE_OBJDUMP "/Users/test/Library/Android/sdk/ndk/27.1.12297006/toolchains/llvm/prebuilt/darwin-x86_64/bin/llvm-objdump")
 endif()
 
+if(NOT CMAKE_INSTALL_LOCAL_ONLY)
+  # Include the install script for each subdirectory.
+  include("/Users/test/Documents/myq/frontend/android/app/.cxx/Debug/411g476n/arm64-v8a/RNImageResizerSpec_autolinked_build/cmake_install.cmake")
+  include("/Users/test/Documents/myq/frontend/android/app/.cxx/Debug/411g476n/arm64-v8a/rnasyncstorage_autolinked_build/cmake_install.cmake")
+  include("/Users/test/Documents/myq/frontend/android/app/.cxx/Debug/411g476n/arm64-v8a/RNVoiceSpec_autolinked_build/cmake_install.cmake")
+  include("/Users/test/Documents/myq/frontend/android/app/.cxx/Debug/411g476n/arm64-v8a/rngesturehandler_codegen_autolinked_build/cmake_install.cmake")
+  include("/Users/test/Documents/myq/frontend/android/app/.cxx/Debug/411g476n/arm64-v8a/RNMapsSpecs_autolinked_build/cmake_install.cmake")
+  include("/Users/test/Documents/myq/frontend/android/app/.cxx/Debug/411g476n/arm64-v8a/rnreanimated_autolinked_build/cmake_install.cmake")
+  include("/Users/test/Documents/myq/frontend/android/app/.cxx/Debug/411g476n/arm64-v8a/safeareacontext_autolinked_build/cmake_install.cmake")
+  include("/Users/test/Documents/myq/frontend/android/app/.cxx/Debug/411g476n/arm64-v8a/rnscreens_autolinked_build/cmake_install.cmake")
+  include("/Users/test/Documents/myq/frontend/android/app/.cxx/Debug/411g476n/arm64-v8a/rnsvg_autolinked_build/cmake_install.cmake")
+  include("/Users/test/Documents/myq/frontend/android/app/.cxx/Debug/411g476n/arm64-v8a/rnworklets_autolinked_build/cmake_install.cmake")
+
+endif()
+
 if(CMAKE_INSTALL_COMPONENT)
   set(CMAKE_INSTALL_MANIFEST "install_manifest_${CMAKE_INSTALL_COMPONENT}.txt")
 else()

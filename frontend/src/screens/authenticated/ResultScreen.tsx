@@ -32,7 +32,7 @@ const ResultScreen = () => {
 
   return (
     <SafeAreaView className="flex-1 bg-white">
-      <Header onProfilePress={() => navigation.navigate('Profile')} />
+      <Header />
       <View className="flex-row items-center p-4 border-b border-gray-200">
         <TouchableOpacity
           onPress={() => navigation.goBack()}

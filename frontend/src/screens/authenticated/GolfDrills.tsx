@@ -16,7 +16,7 @@ const GolfDrills: React.FC<{ navigation: any }> = ({ navigation }) => {
 
   return (
     <>
-      <Header onProfilePress={() => navigation.navigate('Profile')} />
+      <Header />
       <ImageBackground
         source={backgroundimg}
         className="flex-1 w-full h-full"

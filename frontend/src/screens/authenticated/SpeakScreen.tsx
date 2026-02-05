@@ -5,7 +5,7 @@ import Header from '../../components/Header';
 const SpeakScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
   return (
     <>
-      <Header onProfilePress={() => navigation.navigate('Profile')} />
+      <Header />
       <HeygenSpeak
         speakOnMount={true}
         text={
