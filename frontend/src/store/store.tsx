@@ -13,7 +13,6 @@ import {
 import authReducer from './slices/authSlice';
 import heygenReducer from './slices/heygenSlice';
 
-// Only persist auth, NOT socket (socket instances cannot be serialized)
 const persistedAuthConfig = {
   key: 'auth',
   storage: AsyncStorage,
