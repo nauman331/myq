@@ -84,6 +84,7 @@ export const createAvatarSession = createAsyncThunk(
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
+            avatar_id: avatarID,
             quality: 'high',
             voice: { rate: 1 },
             video_encoding: 'VP8',

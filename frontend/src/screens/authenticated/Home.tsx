@@ -19,21 +19,16 @@ const Home: React.FC = ({ navigation }: any) => {
       {/* golf image section */}
       <TouchableOpacity
         onPress={() => navigation.navigate('GolfDrills')}
-        className="h-56 w-full bg-white shadow-md rounded-lg mt-5 items-center border border-accent-blue"
+        className="h-56 w-full bg-accent-blue shadow-md rounded-lg mt-5 items-center border border-accent-blue"
       >
         <Image
           source={golfImage}
           className="h-44 w-full rounded-t-lg"
           style={{ resizeMode: 'cover' }}
         />
-        <Text className="absolute bottom-14 left-5 text-white text-2xl font-bold">
-          Golf
-        </Text>
         <View className="mt-2 items-center justify-between flex-row px-4 w-full">
-          <Text className="text-accent-blue font-semibold text-lg">
-            Start Training
-          </Text>
-          <ArrowBigRight color={'#2563EB'} size={20} />
+          <Text className="text-white font-extrabold text-lg">Golf</Text>
+          <ArrowBigRight color={'#fff'} size={20} />
         </View>
       </TouchableOpacity>
       {/* football and basketball boxes side by side */}
