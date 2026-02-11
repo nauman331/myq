@@ -8,9 +8,15 @@ const SpeakScreen: React.FC = () => {
       <Header />
       <HeygenSpeak
         speakOnMount={true}
-        text={
-          "Hello! Welcome to MyQ Golf Academy. I'm your AI golf coach, here to help you improve your game.Please say 'open camera' or 'I am ready' to start recording when you are ready."
-        }
+        text={`Hello and welcome to MyQ Golf Academy! 
+I'm your personal AI golf coach, here to help you improve your swing, posture, and performance.
+
+To get started, simply say "Open camera" or "I am ready". 
+Once your camera opens, position your phone so your full body and club are visible, then take your shot naturally.
+
+After recording, I will analyze your swing and give you instant professional feedback.
+
+Whenever you're ready, just say "Open camera" and let's begin.`}
       />
     </>
   );
