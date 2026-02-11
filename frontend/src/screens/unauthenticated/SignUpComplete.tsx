@@ -38,7 +38,7 @@ const SignUpComplete: React.FC<{ navigation: any; route: any }> = ({
         textBody: 'Account created successfully!',
       });
 
-      navigation.navigate('SignIn', { userData: registrationData });
+      navigation.navigate('VerifyOTP', { email: registrationData.email });
     } catch (error: any) {
       Toast.show({
         type: ALERT_TYPE.DANGER,

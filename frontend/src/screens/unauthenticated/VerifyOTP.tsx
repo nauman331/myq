@@ -4,12 +4,10 @@ import {
   TouchableOpacity,
   TextInput,
   ScrollView,
-  Image,
   StatusBar,
 } from 'react-native';
 import React, { useState, useEffect } from 'react';
 import { ArrowLeft } from 'lucide-react-native';
-import LogoImage from '../../assets/logo.png';
 import { useSubmit } from '../../apiHooks/useSubmit';
 import { ALERT_TYPE, Toast } from 'react-native-alert-notification';
 
