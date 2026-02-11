@@ -71,21 +71,19 @@ const HeygenSpeak: React.FC<HeygenSpeakProps> = ({
 
       {/* Voice Capture - Compact */}
       {showVoiceCapture && !isLoading && canUserSpeak && !isAvatarSpeaking && (
-        <View className="mb-2">
-          <VoiceCapture
-            shouldListen={canUserSpeak && !isAvatarSpeaking}
-            onListeningChange={listening => {
-              console.log('Listening:', listening);
-            }}
-          />
-        </View>
+        <VoiceCapture
+          shouldListen={canUserSpeak && !isAvatarSpeaking}
+          onListeningChange={listening => {
+            console.log('Listening:', listening);
+          }}
+        />
       )}
 
       {/* Video Container */}
-      <View className="w-full flex-1 rounded-xl overflow-hidden border border-gray-300 shadow-sm">
+      <View className="w-full flex-1 rounded-xl overflow-hidden">
         {videoTrack ? (
           <VideoView
-            style={{ width: '100%', height: '90%' }}
+            style={{ width: '100%', height: '80%' }}
             videoTrack={videoTrack}
             objectFit="contain"
           />

@@ -179,14 +179,14 @@ const VoiceCapture: React.FC<VoiceCaptureProps> = ({
     <View className="w-full items-center mb-4">
       <View className="items-center w-full">
         {shouldListen && isInitialized && !error && (
-          <View className="bg-blue-50 px-6 py-4 rounded-2xl border-2 border-blue-200 mb-4 shadow-sm">
+          <View className="bg-blue-50 px-6 py-1 rounded-2xl border-2 border-blue-200 shadow-sm">
             <Text className="text-sm text-blue-950 font-semibold text-center">
               💬 Say "open camera" or "I am ready"
             </Text>
           </View>
         )}
         {error ? (
-          <View className="mt-4 bg-red-50 px-5 py-4 rounded-2xl border-2 border-red-200 shadow-sm items-center">
+          <View className="mt-4 bg-red-50 px-5 rounded-2xl border-2 border-red-200 shadow-sm items-center">
             <Text className="text-red-700 text-base font-semibold text-center mb-2">
               Voice Not Recognized
             </Text>
