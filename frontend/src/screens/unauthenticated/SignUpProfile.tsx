@@ -1,12 +1,8 @@
 import { View, Text, TouchableOpacity, ScrollView, TextInput, StatusBar } from 'react-native';
 import React, { useState } from 'react';
 import { ArrowLeft } from 'lucide-react-native';
-import DropDownPicker from 'react-native-dropdown-picker';
 import { ALERT_TYPE, Toast } from 'react-native-alert-notification';
-
-const countriesList = [
-  'Australia', 'USA', 'Canada', 'England', 'Scotland', 'Germany', 'France', 'India'
-];
+import CountryPicker, { Country, CountryCode } from 'react-native-country-picker-modal';
 
 const SignUpProfile: React.FC<{ navigation: any; route: any }> = ({ navigation, route }) => {
   const { formData: previousData } = route.params;
@@ -14,13 +10,10 @@ const SignUpProfile: React.FC<{ navigation: any; route: any }> = ({ navigation, 
   const [profileData, setProfileData] = useState({
     hasHandicap: '',
     handicapIndex: '',
-    country: 'Australia',
+    country: 'AU' as CountryCode,
     ageRange: '',
     physicalComfort: [] as string[],
   });
-
-  const [open, setOpen] = useState(false);
-  const [countries, setCountries] = useState(countriesList.map(c => ({ label: c, value: c })));
 
   const handleNext = () => {
     if (!profileData.hasHandicap) {
@@ -134,15 +127,24 @@ const SignUpProfile: React.FC<{ navigation: any; route: any }> = ({ navigation, 
 
         {/* Country Picker */}
         <Text className="text-gray-700 font-semibold mb-2">Country</Text>
-        <DropDownPicker
-          open={open}
-          value={profileData.country}
-          items={countries}
-          setOpen={setOpen}
-          setValue={(callback: any) => setProfileData(prev => ({ ...prev, country: callback(prev.country) }))}
-          setItems={setCountries}
-          containerStyle={{ marginBottom: 20 }}
-          style={{ backgroundColor: '#f9fafb', borderColor: '#e5e7eb' }}
+        <CountryPicker
+          countryCode={profileData.country}
+          withFilter
+          withFlag
+          withCountryNameButton
+          withAlphaFilter
+          withCallingCode={false}
+          onSelect={(country: Country) => setProfileData(prev => ({ ...prev, country: country.cca2 as CountryCode }))}
+          containerButtonStyle={{
+            height: 50,
+            justifyContent: 'center',
+            paddingHorizontal: 15,
+            borderWidth: 1,
+            borderColor: '#e5e7eb',
+            borderRadius: 12,
+            backgroundColor: '#f9fafb',
+            marginBottom: 20,
+          }}
         />
 
         {/* Physical Comfort */}
