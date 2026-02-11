@@ -1,4 +1,0 @@
-/Users/test/Documents/myq/frontend/android/app/.cxx/Debug/411g476n/x86/CMakeFiles/_CMakeLTOTest-CXX/bin/CMakeFiles/foo.dir
-/Users/test/Documents/myq/frontend/android/app/.cxx/Debug/411g476n/x86/CMakeFiles/_CMakeLTOTest-CXX/bin/CMakeFiles/boo.dir
-/Users/test/Documents/myq/frontend/android/app/.cxx/Debug/411g476n/x86/CMakeFiles/_CMakeLTOTest-CXX/bin/CMakeFiles/edit_cache.dir
-/Users/test/Documents/myq/frontend/android/app/.cxx/Debug/411g476n/x86/CMakeFiles/_CMakeLTOTest-CXX/bin/CMakeFiles/rebuild_cache.dir

@@ -1,1 +1,0 @@
-/Users/test/Documents/myq/frontend/android/app/build/intermediates/cxx/Debug/411g476n/obj/x86_64
