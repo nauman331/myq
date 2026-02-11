@@ -3,8 +3,16 @@ export interface IUser {
   username: string;
   email: string;
   password: string;
-  phone: string;
-  role: 'customer' | 'admin' | 'support' | 'collector';
+  profile: {
+    hasHandicap: string;
+    handicapIndex?: number | null;
+    country: string;
+    ageRange: string;
+    physicalComfort: string;
+    skillTier: string;
+    coachingProfile: string;
+  };
+  role: "customer" | "admin" | "support" | "collector";
   isVerified: boolean;
   otp?: string;
   otpExpiry?: Date;

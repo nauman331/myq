@@ -11,8 +11,8 @@ const generateOTP = (): string => {
 
 const register = async (req: Request, res: Response) => {
   try {
-    const { username, password, email, phone } = req.body as IUser;
-    if (!username || !password || !email || !phone) {
+    const { username, password, email, profile } = req.body as IUser;
+    if (!username || !password || !email || !profile) {
       return res.status(400).json({ message: "Missing required fields" });
     }
 
@@ -24,14 +24,6 @@ const register = async (req: Request, res: Response) => {
       return res.status(400).json({ message: "Email already in use" });
     }
 
-    const [phoneRows] = await pool.query(
-      "SELECT * FROM users WHERE phone = ?",
-      [phone],
-    );
-    if (Array.isArray(phoneRows) && (phoneRows as any[]).length > 0) {
-      return res.status(400).json({ message: "Phone number already in use" });
-    }
-
     const hashedPassword = await bcrypt.hash(password, 10);
     const otp = generateOTP();
     const otpExpiry = new Date(Date.now() + 15 * 60000);
@@ -39,8 +31,16 @@ const register = async (req: Request, res: Response) => {
     await sendPasswordResetEmail(email, otp);
 
     await pool.query(
-      "INSERT INTO users (username, email, password, phone, isVerified, otp, otpExpiry) VALUES (?, ?, ?, ?, ?, ?, ?)",
-      [username, email, hashedPassword, phone, 0, otp, otpExpiry],
+      "INSERT INTO users (username, email, password, profile, isVerified, otp, otpExpiry) VALUES (?, ?, ?, ?, ?, ?, ?)",
+      [
+        username,
+        email,
+        hashedPassword,
+        JSON.stringify(profile),
+        0,
+        otp,
+        otpExpiry,
+      ],
     );
 
     return res.status(200).json({
@@ -190,7 +190,9 @@ const getMe = async (req: Request, res: Response) => {
       return res.status(404).json({ message: "User not found" });
     }
 
-    return res.status(200).json({ user: userData });
+    return res
+      .status(200)
+      .json({ user: { ...userData, profile: JSON.parse(userData.profile) } });
   } catch (error) {
     console.error("Get me error:", error);
     return res.status(500).json({ message: "Failed to fetch user data" });
