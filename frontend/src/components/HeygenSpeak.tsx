@@ -1,15 +1,16 @@
 import { View, Text, ActivityIndicator, TouchableOpacity } from 'react-native';
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { VideoView } from '@livekit/react-native';
 import VoiceCapture from './VoiceCapture';
 import { Video, RefreshCw } from 'lucide-react-native';
 import { useSelector, useDispatch } from 'react-redux';
-import { AppDispatch, RootState } from '../store/store';
+import type { AppDispatch, RootState } from '../store/store';
 import {
   initializeHeygenSession,
   setDynamicText,
 } from '../store/slices/heygenSlice';
 import Loading from './Loading';
+import { getLiveKitVideoTrack } from '../store/slices/heygenSlice';
 
 interface HeygenSpeakProps {
   text: string;
@@ -23,15 +24,22 @@ const HeygenSpeak: React.FC<HeygenSpeakProps> = ({
   showVoiceCapture = true,
 }) => {
   const dispatch = useDispatch<AppDispatch>();
-  const { isConnected, videoTrack, isAvatarSpeaking, canUserSpeak, isLoading } =
-    useSelector((state: RootState) => state.heygen);
+  const {
+    isConnected,
+    isAvatarSpeaking,
+    canUserSpeak,
+    isLoading,
+    hasVideoTrack,
+  } = useSelector((state: RootState) => state.heygen);
+
+  const videoTrack = useMemo(() => getLiveKitVideoTrack(), [hasVideoTrack]);
 
   useEffect(() => {
     dispatch(setDynamicText(text));
     if (speakOnMount) {
       dispatch(initializeHeygenSession());
     }
-  }, [text, speakOnMount]);
+  }, [dispatch, text, speakOnMount]);
 
   if (isLoading && !isConnected) {
     return <Loading />;
@@ -39,7 +47,7 @@ const HeygenSpeak: React.FC<HeygenSpeakProps> = ({
 
   return (
     <View className="flex-1 bg-white px-4 pt-4">
-      {/* Compact Status Bar */}
+      {/* Status Bar */}
       <View className="mb-2">
         {isLoading && (
           <View className="bg-yellow-50 px-3 py-2 rounded-lg border border-yellow-200 flex-row items-center justify-center">
@@ -53,6 +61,7 @@ const HeygenSpeak: React.FC<HeygenSpeakProps> = ({
             </Text>
           </View>
         )}
+
         {isAvatarSpeaking && !isLoading && (
           <View className="bg-amber-50 px-3 py-2 rounded-lg border border-amber-200">
             <Text className="text-amber-700 font-medium text-sm text-center">
@@ -60,6 +69,7 @@ const HeygenSpeak: React.FC<HeygenSpeakProps> = ({
             </Text>
           </View>
         )}
+
         {isConnected && !isLoading && !isAvatarSpeaking && !canUserSpeak && (
           <View className="bg-green-50 px-3 py-2 rounded-lg border border-green-200">
             <Text className="text-green-700 font-medium text-sm text-center">
@@ -69,11 +79,11 @@ const HeygenSpeak: React.FC<HeygenSpeakProps> = ({
         )}
       </View>
 
-      {/* Voice Capture - Compact */}
+      {/* Voice Capture */}
       {showVoiceCapture && !isLoading && canUserSpeak && !isAvatarSpeaking && (
         <VoiceCapture
           shouldListen={canUserSpeak && !isAvatarSpeaking}
-          onListeningChange={listening => {
+          onListeningChange={(listening: boolean) => {
             console.log('Listening:', listening);
           }}
         />
@@ -84,7 +94,7 @@ const HeygenSpeak: React.FC<HeygenSpeakProps> = ({
         {videoTrack ? (
           <VideoView
             style={{ width: '100%', height: '80%' }}
-            videoTrack={videoTrack}
+            videoTrack={videoTrack as any}
             objectFit="contain"
           />
         ) : (

@@ -4,10 +4,9 @@ import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import Header from '../../components/Header';
 import { MoveLeft } from 'lucide-react-native';
 import { useDispatch, useSelector } from 'react-redux';
-import type { AppDispatch } from '../../store/store';
-import { sendTextToAvatarSession } from '../../store/slices/heygenSlice';
+import type { AppDispatch, RootState } from '../../store/store';
+import { setDynamicText } from '../../store/slices/heygenSlice';
 import HeygenSpeak from '../../components/HeygenSpeak';
-import HeygenTextToVideo from '../../components/HeygenTextToVideo';
 
 type ResultScreenRouteProp = RouteProp<
   {
@@ -16,23 +15,31 @@ type ResultScreenRouteProp = RouteProp<
   'Result'
 >;
 
-const ResultScreen = () => {
+const ResultScreen: React.FC = () => {
   const navigation = useNavigation();
   const route = useRoute<ResultScreenRouteProp>();
   const { result } = route.params;
-  const dispatch = useDispatch<AppDispatch>();
-  const isConnected = useSelector((state: any) => state.heygen.isConnected);
 
-  // Speak result after session is connected
+  const dispatch = useDispatch<AppDispatch>();
+  const isConnected = useSelector(
+    (state: RootState) => state.heygen.isConnected,
+  );
+
+  /**
+   * We only inject text.
+   * HeygenSpeak owns session lifecycle + speaking.
+   */
   useEffect(() => {
-    if (isConnected && result) {
-      dispatch(sendTextToAvatarSession(result));
+    if (result) {
+      dispatch(setDynamicText(result));
     }
-  }, [isConnected, result, dispatch]);
+  }, [dispatch, result]);
 
   return (
     <SafeAreaView className="flex-1 bg-white">
       <Header />
+
+      {/* Header Bar */}
       <View className="flex-row items-center p-4 border-b border-gray-200">
         <TouchableOpacity
           onPress={() => navigation.goBack()}
@@ -43,9 +50,8 @@ const ResultScreen = () => {
         <Text className="text-xl font-bold text-gray-900">Analysis Result</Text>
       </View>
 
+      {/* Avatar Section */}
       <HeygenSpeak text={result} speakOnMount={true} showVoiceCapture={false} />
-
-      <HeygenTextToVideo />
     </SafeAreaView>
   );
 };

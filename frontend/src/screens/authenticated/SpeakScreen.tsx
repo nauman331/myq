@@ -2,7 +2,7 @@ import HeygenSpeak from '../../components/HeygenSpeak';
 import React from 'react';
 import Header from '../../components/Header';
 
-const SpeakScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
+const SpeakScreen: React.FC = () => {
   return (
     <>
       <Header />

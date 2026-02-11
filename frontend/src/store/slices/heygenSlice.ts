@@ -1,132 +1,207 @@
-import { createSlice, PayloadAction, createAsyncThunk } from '@reduxjs/toolkit';
+import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import { Room, RoomEvent, Track } from 'livekit-client';
 import { AudioSession } from '@livekit/react-native';
 import { avatarID, heygenAPIkey } from '../../utils/exports';
 import '../../utils/polyfills';
 
-import type { VideoTrack } from 'livekit-client';
+/* -------------------------------------------------------------------------- */
+/*                                    Types                                   */
+/* -------------------------------------------------------------------------- */
 
 interface HeygenState {
   sessionId: string | null;
-  videoTrack: any;
+  hasVideoTrack: boolean;
   isConnected: boolean;
   isAvatarSpeaking: boolean;
   canUserSpeak: boolean;
   error: string | null;
   isLoading: boolean;
+  dynamicText: string | null;
 }
+
+/* -------------------------------------------------------------------------- */
+/*                                 Constants                                  */
+/* -------------------------------------------------------------------------- */
+
+const HEYGEN_BASE = 'https://api.heygen.com/v1';
+
+/* -------------------------------------------------------------------------- */
+/*                               Initial State                                */
+/* -------------------------------------------------------------------------- */
 
 const initialState: HeygenState = {
   sessionId: null,
-  videoTrack: null,
+  hasVideoTrack: false,
   isConnected: false,
   isAvatarSpeaking: false,
   canUserSpeak: false,
   error: null,
   isLoading: false,
+  dynamicText: null,
 };
 
+/* -------------------------------------------------------------------------- */
+/*                              Runtime References                            */
+/* -------------------------------------------------------------------------- */
+
 let roomRef: Room | null = null;
-let videoTrackRef: VideoTrack | null = null;
+let videoTrackRef: unknown | null = null; // LiveKit object intentionally NOT typed
 let accessTokenRef: string | null = null;
 let urlRef: string | null = null;
+let speakingTimeoutRef: ReturnType<typeof setTimeout> | null = null;
 
-export const initializeHeygenSession = createAsyncThunk(
+/* -------------------------------------------------------------------------- */
+/*                                   Helpers                                  */
+/* -------------------------------------------------------------------------- */
+
+const sleep = (ms: number): Promise<void> =>
+  new Promise(resolve => setTimeout(resolve, ms));
+
+const heygenFetch = async <T = any>(
+  url: string,
+  options?: RequestInit,
+): Promise<T> => {
+  const res = await fetch(url, {
+    ...options,
+    headers: {
+      accept: 'application/json',
+      'x-api-key': heygenAPIkey,
+      'Content-Type': 'application/json',
+      ...(options?.headers || {}),
+    },
+  });
+
+  const data = await res.json();
+
+  if (!res.ok || data?.code !== 100) {
+    throw new Error(data?.message || 'HeyGen API error');
+  }
+
+  return data;
+};
+
+const cleanupLiveKitRoom = (): void => {
+  try {
+    if (roomRef) {
+      roomRef.removeAllListeners();
+      roomRef.disconnect();
+    }
+  } catch (_) {}
+
+  roomRef = null;
+  videoTrackRef = null;
+};
+
+/* -------------------------------------------------------------------------- */
+/*                                Async Thunks                                */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * 🔐 Safe public initializer
+ */
+export const initializeHeygenSession = createAsyncThunk<void, void>(
   'heygen/initializeSession',
   async (_, { dispatch }) => {
-    await dispatch(getSessionListAndClose());
+    await dispatch(forceCloseAllSessions()).unwrap();
     AudioSession.startAudioSession();
-    await dispatch(createAvatarSession());
+    await dispatch(createAvatarSession()).unwrap();
   },
 );
 
-export const getSessionListAndClose = createAsyncThunk(
-  'heygen/getSessionListAndClose',
+/**
+ * 🚨 Kill all existing HeyGen sessions
+ */
+export const forceCloseAllSessions = createAsyncThunk<void, void>(
+  'heygen/forceCloseAllSessions',
   async () => {
     try {
-      const response = await fetch(`https://api.heygen.com`, {
+      const res = await heygenFetch<any>(`${HEYGEN_BASE}/streaming.list`, {
         method: 'GET',
-        headers: { 'x-api-key': heygenAPIkey },
       });
-      const data = await response.json();
-      if (data.data?.sessions?.length > 0) {
-        for (const session of data.data.sessions) {
-          if (session.status !== 'closed') {
-            await fetch(`https://api.heygen.com/v1/streaming.stop`, {
+
+      const sessions = res?.data?.sessions || [];
+
+      for (const session of sessions) {
+        if (session.status !== 'closed') {
+          try {
+            await heygenFetch(`${HEYGEN_BASE}/streaming.stop`, {
               method: 'POST',
-              headers: {
-                'x-api-key': heygenAPIkey,
-                'Content-Type': 'application/json',
-              },
               body: JSON.stringify({ session_id: session.session_id }),
             });
-          }
+          } catch (_) {}
         }
-        await new Promise(resolve => setTimeout(resolve, 3000));
       }
-    } catch (error) {
-      console.error('[heygenSlice] getSessionListAndClose error:', error);
+
+      if (sessions.length > 0) await sleep(2500);
+    } catch (err) {
+      console.error('[heygenSlice] forceCloseAllSessions:', err);
     }
   },
 );
 
-export const createAvatarSession = createAsyncThunk(
-  'heygen/createAvatarSession',
-  async (_, { dispatch }) => {
-    try {
-      const createResponse = await fetch(
-        `https://api.heygen.com/v1/streaming.new`,
-        {
-          method: 'POST',
-          headers: {
-            accept: 'application/json',
-            'x-api-key': heygenAPIkey,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            avatar_id: avatarID,
-            quality: 'high',
-            voice: { rate: 1 },
-            video_encoding: 'VP8',
-            disable_idle_timeout: false,
-            version: 'v2',
-            stt_settings: { provider: 'deepgram', confidence: 0.55 },
-            activity_idle_timeout: 120,
-          }),
-        },
-      );
-      const createData = await createResponse.json();
-      if (createData.code !== 100 || !createData.data) {
-        throw new Error(`Failed to create session: ${createData.message}`);
-      }
-      const { session_id, access_token, url } = createData.data;
-      accessTokenRef = access_token;
-      urlRef = url;
-      await dispatch(startAvatarSession(session_id));
-      await dispatch(
-        connectToLiveKit({ url, token: access_token, session_id }),
-      );
-      return session_id;
-    } catch (error: any) {
-      console.error('[heygenSlice] createAvatarSession error:', error);
-      throw error;
-    }
-  },
-);
+/**
+ * 🎥 Create avatar streaming session (auto retries on concurrency)
+ */
+export const createAvatarSession: any = createAsyncThunk<
+  string,
+  void,
+  { rejectValue: string }
+>('heygen/createAvatarSession', async (_, { dispatch, rejectWithValue }) => {
+  try {
+    cleanupLiveKitRoom();
 
-export const startAvatarSession = createAsyncThunk(
+    const res = await heygenFetch<any>(`${HEYGEN_BASE}/streaming.new`, {
+      method: 'POST',
+      body: JSON.stringify({
+        avatar_id: avatarID,
+        quality: 'high',
+        voice: { rate: 1 },
+        video_encoding: 'VP8',
+        disable_idle_timeout: false,
+        version: 'v2',
+        stt_settings: { provider: 'deepgram', confidence: 0.55 },
+        activity_idle_timeout: 120,
+      }),
+    });
+
+    const { session_id, access_token, url } = res.data;
+
+    accessTokenRef = access_token;
+    urlRef = url;
+
+    await dispatch(startAvatarSession(session_id)).unwrap();
+    await dispatch(
+      connectToLiveKit({ url, token: access_token, session_id }),
+    ).unwrap();
+
+    return session_id;
+  } catch (error: any) {
+    const message = String(error?.message || '');
+
+    // 🔁 Auto recovery on concurrency limit
+    if (message.toLowerCase().includes('concurrent')) {
+      console.warn('[heygenSlice] Concurrent limit hit — retrying...');
+      await dispatch(forceCloseAllSessions()).unwrap();
+      await sleep(3000);
+      return await dispatch(createAvatarSession()).unwrap();
+    }
+
+    console.error('[heygenSlice] createAvatarSession:', error);
+    return rejectWithValue(message || 'Failed to create HeyGen session');
+  }
+});
+
+/**
+ * ▶️ Start avatar speech stream
+ */
+export const startAvatarSession = createAsyncThunk<void, string>(
   'heygen/startAvatarSession',
   async (session_id: string) => {
     try {
-      await fetch(`https://api.heygen.com/v1/streaming.start`, {
+      await heygenFetch(`${HEYGEN_BASE}/streaming.start`, {
         method: 'POST',
-        headers: {
-          accept: 'application/json',
-          'x-api-key': heygenAPIkey,
-          'Content-Type': 'application/json',
-        },
         body: JSON.stringify({
-          session_id: session_id,
+          session_id,
           avatar_id: avatarID,
           script: {
             type: 'text',
@@ -135,127 +210,156 @@ export const startAvatarSession = createAsyncThunk(
         }),
       });
     } catch (error) {
-      console.error('[heygenSlice] startAvatarSession error:', error);
+      console.error('[heygenSlice] startAvatarSession:', error);
     }
   },
 );
 
-export const connectToLiveKit = createAsyncThunk(
+/**
+ * 🔌 Connect to LiveKit
+ */
+export const connectToLiveKit = createAsyncThunk<
+  void,
+  { url: string; token: string; session_id: string }
+>(
   'heygen/connectToLiveKit',
-  async (
-    {
-      url,
-      token,
-      session_id,
-    }: { url: string; token: string; session_id: string },
-    { dispatch },
-  ) => {
-    return new Promise<void>((resolve, reject) => {
-      try {
-        const room = new Room({ adaptiveStream: true, dynacast: true });
-        roomRef = room;
-        room.on(RoomEvent.Connected, () => {
-          dispatch(setIsConnected(true));
-          setTimeout(() => {
-            dispatch(sendInitialGreeting(session_id));
-          }, 2000);
-        });
-        room.on(RoomEvent.Disconnected, () => {
-          dispatch(setIsConnected(false));
-          dispatch(setVideoTrack(null));
-          videoTrackRef = null;
-        });
-        room.on(
-          RoomEvent.TrackSubscribed,
-          (track, publication, participant) => {
-            if (track.kind === Track.Kind.Video) {
-              videoTrackRef = track as VideoTrack;
-              dispatch(setVideoTrack(track as VideoTrack));
-            }
-          },
-        );
-        room.on(RoomEvent.TrackUnsubscribed, track => {
-          if (track.kind === Track.Kind.Video) {
-            videoTrackRef = null;
-            dispatch(setVideoTrack(null));
-          }
-        });
-        room.connect(url, token, { autoSubscribe: true }).then(() => resolve());
-      } catch (error) {
-        console.error('[heygenSlice] connectToLiveKit error:', error);
+  async ({ url, token, session_id }, { dispatch }) => {
+    try {
+      cleanupLiveKitRoom();
+
+      const room = new Room({ adaptiveStream: true, dynacast: true });
+      roomRef = room;
+
+      room.on(RoomEvent.Connected, () => {
+        dispatch(setIsConnected(true));
+        setTimeout(() => {
+          dispatch(sendInitialGreeting(session_id));
+        }, 1500);
+      });
+
+      room.on(RoomEvent.Disconnected, () => {
         dispatch(setIsConnected(false));
-        reject(error);
-      }
-    });
+        dispatch(setHasVideoTrack(false));
+        videoTrackRef = null;
+      });
+
+      room.on(RoomEvent.TrackSubscribed, track => {
+        if (track.kind === Track.Kind.Video) {
+          videoTrackRef = track;
+          dispatch(setHasVideoTrack(true));
+        }
+      });
+
+      room.on(RoomEvent.TrackUnsubscribed, track => {
+        if (track.kind === Track.Kind.Video) {
+          videoTrackRef = null;
+          dispatch(setHasVideoTrack(false));
+        }
+      });
+
+      await room.connect(url, token, { autoSubscribe: true });
+    } catch (error) {
+      console.error('[heygenSlice] connectToLiveKit:', error);
+      dispatch(setIsConnected(false));
+      throw error;
+    }
   },
 );
 
-export const sendInitialGreeting = createAsyncThunk(
+/**
+ * 👋 Initial greeting
+ */
+export const sendInitialGreeting = createAsyncThunk<void, string>(
   'heygen/sendInitialGreeting',
   async (session_id: string, { getState, dispatch }) => {
     try {
-      dispatch(setIsAvatarSpeaking(true));
-      const text =
-        (getState() as any).heygen.dynamicText ||
-        "Hello! Welcome to MyQ Golf Academy. I'm your AI golf coach, here to help you improve your game. Please say 'open camera' or 'I am ready' to start recording when you are ready.";
-      await fetch(`https://api.heygen.com/v1/streaming.task`, {
-        method: 'POST',
-        headers: {
-          accept: 'application/json',
-          'x-api-key': heygenAPIkey,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          session_id: session_id,
-          text: text,
-        }),
-      });
-      const words = text.split(' ').length;
-      const estimatedDuration = (words / 150) * 60 * 1000;
-      setTimeout(() => {
-        dispatch(setIsAvatarSpeaking(false));
-        dispatch(setCanUserSpeak(true));
-      }, estimatedDuration + 1000);
-    } catch (error) {
-      console.error('[heygenSlice] sendInitialGreeting error:', error);
-      dispatch(setIsAvatarSpeaking(false));
-    }
-  },
-);
+      if (speakingTimeoutRef) clearTimeout(speakingTimeoutRef);
 
-export const sendTextToAvatarSession = createAsyncThunk(
-  'heygen/sendTextToAvatarSession',
-  async (text: string, { getState, dispatch }) => {
-    const sessionId = (getState() as any).heygen.sessionId;
-    if (!sessionId) return;
-    try {
       dispatch(setIsAvatarSpeaking(true));
       dispatch(setCanUserSpeak(false));
-      await fetch(`https://api.heygen.com/v1/streaming.task`, {
+
+      const text =
+        (getState() as { heygen: HeygenState }).heygen.dynamicText ||
+        "Hello! Welcome to MyQ Golf Academy. I'm your AI golf coach, here to help you improve your game. Please say 'open camera' or 'I am ready' to start recording when you are ready.";
+
+      await heygenFetch(`${HEYGEN_BASE}/streaming.task`, {
         method: 'POST',
-        headers: {
-          accept: 'application/json',
-          'x-api-key': heygenAPIkey,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          session_id: sessionId,
-          text,
-        }),
+        body: JSON.stringify({ session_id, text }),
       });
-      const words = text.split(' ').length;
-      const estimatedDuration = (words / 150) * 60 * 1000;
-      setTimeout(() => {
+
+      const words = text.trim().split(/\s+/).length;
+      const estimatedMs = Math.max(2500, (words / 150) * 60 * 1000);
+
+      speakingTimeoutRef = setTimeout(() => {
         dispatch(setIsAvatarSpeaking(false));
         dispatch(setCanUserSpeak(true));
-      }, estimatedDuration + 1000);
+      }, estimatedMs + 500);
     } catch (error) {
-      console.error('[heygenSlice] sendTextToAvatarSession error:', error);
+      console.error('[heygenSlice] sendInitialGreeting:', error);
       dispatch(setIsAvatarSpeaking(false));
       dispatch(setCanUserSpeak(true));
     }
   },
 );
+
+/**
+ * 💬 Send user text
+ */
+export const sendTextToAvatarSession = createAsyncThunk<void, string>(
+  'heygen/sendTextToAvatarSession',
+  async (text: string, { getState, dispatch }) => {
+    const { sessionId } = (getState() as { heygen: HeygenState }).heygen;
+    if (!sessionId) return;
+
+    try {
+      if (speakingTimeoutRef) clearTimeout(speakingTimeoutRef);
+
+      dispatch(setIsAvatarSpeaking(true));
+      dispatch(setCanUserSpeak(false));
+
+      await heygenFetch(`${HEYGEN_BASE}/streaming.task`, {
+        method: 'POST',
+        body: JSON.stringify({ session_id: sessionId, text }),
+      });
+
+      const words = text.trim().split(/\s+/).length;
+      const estimatedMs = Math.max(2000, (words / 150) * 60 * 1000);
+
+      speakingTimeoutRef = setTimeout(() => {
+        dispatch(setIsAvatarSpeaking(false));
+        dispatch(setCanUserSpeak(true));
+      }, estimatedMs + 500);
+    } catch (error) {
+      console.error('[heygenSlice] sendTextToAvatarSession:', error);
+      dispatch(setIsAvatarSpeaking(false));
+      dispatch(setCanUserSpeak(true));
+    }
+  },
+);
+
+/**
+ * ❌ Stop avatar session
+ */
+export const stopHeygenSession = createAsyncThunk<void, void>(
+  'heygen/stopHeygenSession',
+  async (_, { getState }) => {
+    const { sessionId } = (getState() as { heygen: HeygenState }).heygen;
+    if (!sessionId) return;
+
+    try {
+      await heygenFetch(`${HEYGEN_BASE}/streaming.stop`, {
+        method: 'POST',
+        body: JSON.stringify({ session_id: sessionId }),
+      });
+    } catch (_) {}
+
+    cleanupLiveKitRoom();
+  },
+);
+
+/* -------------------------------------------------------------------------- */
+/*                                   Slice                                    */
+/* -------------------------------------------------------------------------- */
 
 const heygenSlice = createSlice({
   name: 'heygen',
@@ -264,8 +368,8 @@ const heygenSlice = createSlice({
     setSessionId(state, action: PayloadAction<string | null>) {
       state.sessionId = action.payload;
     },
-    setVideoTrack(state, action: PayloadAction<any>) {
-      state.videoTrack = action.payload;
+    setHasVideoTrack(state, action: PayloadAction<boolean>) {
+      state.hasVideoTrack = action.payload;
     },
     setIsConnected(state, action: PayloadAction<boolean>) {
       state.isConnected = action.payload;
@@ -276,37 +380,57 @@ const heygenSlice = createSlice({
     setCanUserSpeak(state, action: PayloadAction<boolean>) {
       state.canUserSpeak = action.payload;
     },
-    setDynamicText(state, action: PayloadAction<string>) {
-      (state as any).dynamicText = action.payload;
+    setDynamicText(state, action: PayloadAction<string | null>) {
+      state.dynamicText = action.payload;
     },
     setError(state, action: PayloadAction<string | null>) {
-      console.error('[heygenSlice] setError:', action.payload);
       state.error = action.payload;
+    },
+    resetHeygenState() {
+      cleanupLiveKitRoom();
+      return initialState;
     },
   },
   extraReducers: builder => {
     builder
       .addCase(createAvatarSession.pending, state => {
         state.isLoading = true;
+        state.error = null;
       })
       .addCase(createAvatarSession.fulfilled, (state, action) => {
         state.isLoading = false;
-        if (action.payload) state.sessionId = action.payload;
+        state.sessionId = action.payload;
       })
-      .addCase(createAvatarSession.rejected, state => {
+      .addCase(createAvatarSession.rejected, (state, action) => {
         state.isLoading = false;
+        state.error = action.payload || 'Failed to create avatar session';
+      })
+      .addCase(stopHeygenSession.fulfilled, state => {
+        Object.assign(state, initialState);
       });
   },
 });
 
+/* -------------------------------------------------------------------------- */
+/*                                   Exports                                  */
+/* -------------------------------------------------------------------------- */
+
 export const {
   setSessionId,
-  setVideoTrack,
+  setHasVideoTrack,
   setIsConnected,
   setIsAvatarSpeaking,
   setCanUserSpeak,
   setDynamicText,
   setError,
+  resetHeygenState,
 } = heygenSlice.actions;
 
 export default heygenSlice.reducer;
+
+/* -------------------------------------------------------------------------- */
+/*                         Optional Runtime Accessors                          */
+/* -------------------------------------------------------------------------- */
+
+// Use this in your UI when you need the actual LiveKit video track
+export const getLiveKitVideoTrack = (): unknown | null => videoTrackRef;
