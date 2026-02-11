@@ -93,7 +93,7 @@ const HeygenSpeak: React.FC<HeygenSpeakProps> = ({
       <View className="w-full flex-1 rounded-xl overflow-hidden">
         {videoTrack ? (
           <VideoView
-            style={{ width: '100%', height: '80%' }}
+            style={{ width: '100%', height: '90%' }}
             videoTrack={videoTrack as any}
             objectFit="contain"
           />
