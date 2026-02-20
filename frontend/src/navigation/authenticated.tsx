@@ -4,6 +4,7 @@ import Profile from '../screens/authenticated/Profile';
 import CameraScreen from '../screens/authenticated/CameraScreen';
 import ResultScreen from '../screens/authenticated/ResultScreen';
 import SpeakScreen from '../screens/authenticated/SpeakScreen';
+import SelectCoachScreen from '../screens/authenticated/SelectCoachScreen';
 
 const Stack = createStackNavigator();
 
@@ -19,6 +20,7 @@ export default function AuthenticatedStack() {
       <Stack.Screen name="Profile" component={Profile} />
       <Stack.Screen name="Result" component={ResultScreen} />
       <Stack.Screen name="SpeakScreen" component={SpeakScreen} />
+      <Stack.Screen name="SelectCoach" component={SelectCoachScreen} />
     </Stack.Navigator>
   );
 }
