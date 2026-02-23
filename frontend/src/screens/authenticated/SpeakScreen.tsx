@@ -2,7 +2,11 @@ import HeygenSpeak from '../../components/HeygenSpeak';
 import React from 'react';
 import Header from '../../components/Header';
 
+import { useSelector } from 'react-redux';
+import type { RootState } from '../../store/store';
+
 const SpeakScreen: React.FC = () => {
+  const { userdata } = useSelector((state: RootState) => state.auth) as any;
   return (
     <>
       <Header />
@@ -17,6 +21,7 @@ Once your camera opens, position your phone so your full body and club are visib
 After recording, I will analyze your swing and give you instant professional feedback.
 
 Whenever you're ready, just say "Open camera" and let's begin.`}
+        selectedCoach={userdata?.selectedCoach}
       />
     </>
   );

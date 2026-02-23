@@ -16,12 +16,14 @@ interface HeygenSpeakProps {
   text: string;
   speakOnMount?: boolean;
   showVoiceCapture?: boolean;
+  selectedCoach?: string;
 }
 
 const HeygenSpeak: React.FC<HeygenSpeakProps> = ({
   text,
   speakOnMount = false,
   showVoiceCapture = true,
+  selectedCoach,
 }) => {
   const dispatch = useDispatch<AppDispatch>();
   const {
@@ -37,9 +39,9 @@ const HeygenSpeak: React.FC<HeygenSpeakProps> = ({
   useEffect(() => {
     dispatch(setDynamicText(text));
     if (speakOnMount) {
-      dispatch(initializeHeygenSession());
+      dispatch(initializeHeygenSession(selectedCoach));
     }
-  }, [dispatch, text, speakOnMount]);
+  }, [dispatch, text, speakOnMount, selectedCoach]);
 
   if (isLoading && !isConnected) {
     return <Loading />;

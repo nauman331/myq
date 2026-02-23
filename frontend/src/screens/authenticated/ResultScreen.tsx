@@ -51,7 +51,14 @@ const ResultScreen: React.FC = () => {
       </View>
 
       {/* Avatar Section */}
-      <HeygenSpeak text={result} speakOnMount={true} showVoiceCapture={false} />
+      <HeygenSpeak
+        text={result}
+        speakOnMount={true}
+        showVoiceCapture={false}
+        selectedCoach={useSelector(
+          (state: RootState) => state.auth.userdata?.selectedCoach,
+        )}
+      />
     </SafeAreaView>
   );
 };

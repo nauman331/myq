@@ -1,9 +1,9 @@
 // export const apiURL = 'https://myq-kj7lt.ondigitalocean.app';
 export const apiURL = 'http://192.168.100.43:3000';
 export const heygenAPIkey =
-  'sk_V2_hgu_kfg68VXIsUq_jvnkPCQ3PV8aHceto2DBteZyTRkWiJRE';
+  'sk_V2_hgu_kBrLjGsXA0O_Y1yEWVOTEFyEyG9CkGtc0mK3Iqdonj2e';
 export const heygenVideoAPIkey =
-  'sk_V2_hgu_kfg68VXIsUq_jvnkPCQ3PV8aHceto2DBteZyTRkWiJRE';
+  'sk_V2_hgu_kBrLjGsXA0O_Y1yEWVOTEFyEyG9CkGtc0mK3Iqdonj2e';
 export const avatarID = 'Graham_ProfessionalLook_public';
 export const maleavatarID = 'Graham_ProfessionalLook2_public';
 export const femaleavatarID = 'Marianne_ProfessionalLook2_public';

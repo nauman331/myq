@@ -2,7 +2,7 @@ import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import { Room, RoomEvent, Track } from 'livekit-client';
 import { AudioSession } from '@livekit/react-native';
 import { heygenAPIkey } from '../../utils/exports';
-import { avatarID } from '../../utils/exports';
+import { avatarID, femaleavatarID } from '../../utils/exports';
 import '../../utils/polyfills';
 
 /* -------------------------------------------------------------------------- */
@@ -100,14 +100,15 @@ const cleanupLiveKitRoom = (): void => {
 /**
  * 🔐 Safe public initializer
  */
-export const initializeHeygenSession = createAsyncThunk<void, void>(
-  'heygen/initializeSession',
-  async (_, { dispatch }) => {
-    await dispatch(forceCloseAllSessions()).unwrap();
-    AudioSession.startAudioSession();
-    await dispatch(createAvatarSession()).unwrap();
-  },
-);
+// Accept selectedCoach as argument
+export const initializeHeygenSession = createAsyncThunk<
+  void,
+  string | undefined
+>('heygen/initializeSession', async (selectedCoach, { dispatch }) => {
+  await dispatch(forceCloseAllSessions()).unwrap();
+  AudioSession.startAudioSession();
+  await dispatch(createAvatarSession(selectedCoach)).unwrap();
+});
 
 /**
  * 🚨 Kill all existing HeyGen sessions
@@ -143,54 +144,64 @@ export const forceCloseAllSessions = createAsyncThunk<void, void>(
 /**
  * 🎥 Create avatar streaming session (auto retries on concurrency)
  */
+
 export const createAvatarSession: any = createAsyncThunk<
   string,
-  void,
+  string | undefined,
   { rejectValue: string }
->('heygen/createAvatarSession', async (_, { dispatch, rejectWithValue }) => {
-  try {
-    cleanupLiveKitRoom();
+>(
+  'heygen/createAvatarSession',
+  async (selectedCoach, { dispatch, rejectWithValue }) => {
+    try {
+      cleanupLiveKitRoom();
 
-    const res = await heygenFetch<any>(`${HEYGEN_BASE}/streaming.new`, {
-      method: 'POST',
-      body: JSON.stringify({
-        avatar_id: avatarID,
-        quality: 'high',
-        voice: { rate: 1 },
-        video_encoding: 'VP8',
-        disable_idle_timeout: false,
-        version: 'v2',
-        stt_settings: { provider: 'deepgram', confidence: 0.55 },
-        activity_idle_timeout: 120,
-      }),
-    });
+      // Choose avatar by selectedCoach
+      let chosenAvatarId = avatarID;
+      if (selectedCoach && selectedCoach.toLowerCase() === 'female') {
+        chosenAvatarId = femaleavatarID;
+      }
 
-    const { session_id, access_token, url } = res.data;
+      const res = await heygenFetch<any>(`${HEYGEN_BASE}/streaming.new`, {
+        method: 'POST',
+        body: JSON.stringify({
+          avatar_id: chosenAvatarId,
+          quality: 'high',
+          voice: { rate: 1 },
+          video_encoding: 'VP8',
+          disable_idle_timeout: false,
+          version: 'v2',
+          stt_settings: { provider: 'deepgram', confidence: 0.55 },
+          activity_idle_timeout: 120,
+        }),
+      });
 
-    accessTokenRef = access_token;
-    urlRef = url;
+      const { session_id, access_token, url } = res.data;
 
-    await dispatch(startAvatarSession(session_id)).unwrap();
-    await dispatch(
-      connectToLiveKit({ url, token: access_token, session_id }),
-    ).unwrap();
+      accessTokenRef = access_token;
+      urlRef = url;
 
-    return session_id;
-  } catch (error: any) {
-    const message = String(error?.message || '');
+      await dispatch(startAvatarSession(session_id)).unwrap();
+      await dispatch(
+        connectToLiveKit({ url, token: access_token, session_id }),
+      ).unwrap();
 
-    // 🔁 Auto recovery on concurrency limit
-    if (message.toLowerCase().includes('concurrent')) {
-      console.warn('[heygenSlice] Concurrent limit hit — retrying...');
-      await dispatch(forceCloseAllSessions()).unwrap();
-      await sleep(3000);
-      return await dispatch(createAvatarSession()).unwrap();
+      return session_id;
+    } catch (error: any) {
+      const message = String(error?.message || '');
+
+      // 🔁 Auto recovery on concurrency limit
+      if (message.toLowerCase().includes('concurrent')) {
+        console.warn('[heygenSlice] Concurrent limit hit — retrying...');
+        await dispatch(forceCloseAllSessions()).unwrap();
+        await sleep(3000);
+        return await dispatch(createAvatarSession(selectedCoach)).unwrap();
+      }
+
+      console.error('[heygenSlice] createAvatarSession:', error);
+      return rejectWithValue(message || 'Failed to create HeyGen session');
     }
-
-    console.error('[heygenSlice] createAvatarSession:', error);
-    return rejectWithValue(message || 'Failed to create HeyGen session');
-  }
-});
+  },
+);
 
 /**
  * ▶️ Start avatar speech stream
