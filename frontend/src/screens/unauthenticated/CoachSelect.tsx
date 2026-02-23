@@ -3,14 +3,15 @@ import {
   View,
   Text,
   TouchableOpacity,
-  Image,
+  ImageBackground,
   StatusBar,
-  ScrollView,
+  SafeAreaView,
 } from 'react-native';
-import { ArrowLeft } from 'lucide-react-native';
+import { ArrowLeft, Check } from 'lucide-react-native';
 
 const maleCoachPreview =
   'https://files2.heygen.ai/avatar/v3/ff50f874d821400cbaefde9ff92b6a73_55850/preview_talk_1.webp';
+
 const femaleCoachPreview =
   'https://files2.heygen.ai/avatar/v3/2c3af0a2db924781a1dad7500778e218_55890/preview_talk_1.webp';
 
@@ -19,12 +20,18 @@ const CoachSelect: React.FC<{ navigation: any; route: any }> = ({
   route,
 }) => {
   const { formData } = route.params;
+
+  const [activeCoach, setActiveCoach] = useState<'male' | 'female'>('male');
   const [selectedCoach, setSelectedCoach] = useState<'male' | 'female' | null>(
-    null,
+    'male',
   );
+
+  const currentImage =
+    activeCoach === 'male' ? maleCoachPreview : femaleCoachPreview;
 
   const handleNext = () => {
     if (!selectedCoach) return;
+
     navigation.navigate('SignUpComplete', {
       formData: {
         ...formData,
@@ -33,70 +40,110 @@ const CoachSelect: React.FC<{ navigation: any; route: any }> = ({
     });
   };
 
+  const isContinueDisabled = !selectedCoach;
+
   return (
-    <View className="flex-1 bg-white">
-      <StatusBar barStyle="dark-content" />
-      <View className="flex-row items-center justify-between px-5 pt-14 pb-4">
-        <TouchableOpacity
-          onPress={() => navigation.goBack()}
-          className="flex-row items-center"
-        >
-          <ArrowLeft color="#1E40AF" size={24} />
-          <Text className="text-accent-blue font-semibold text-base ml-2">
-            Back
+    <SafeAreaView className="flex-1 bg-black">
+      <StatusBar barStyle="light-content" />
+
+      <ImageBackground
+        source={{ uri: currentImage }}
+        className="flex-1 justify-between"
+        resizeMode="cover"
+      >
+        {/* Dark Overlay */}
+        <View className="absolute inset-0 bg-black/40" />
+
+        {/* Header */}
+        <View className="px-6 pt-6 flex-row items-center justify-between">
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
+            className="flex-row items-center"
+          >
+            <ArrowLeft size={22} color="white" />
+            <Text className="ml-2 text-white font-semibold">Back</Text>
+          </TouchableOpacity>
+
+          <Text className="text-white font-medium">Step 3 of 4</Text>
+        </View>
+
+        {/* Bottom Section */}
+        <View className="px-6 pb-10">
+          <Text className="text-white text-3xl font-bold mb-3">
+            Choose Your Coach
           </Text>
-        </TouchableOpacity>
-        <Text className="text-gray-700 font-semibold">Step 3 of 4</Text>
-      </View>
-      <View className="mx-5 mb-6">
-        <View className="h-1 bg-gray-200 rounded-full">
-          <View
-            className="h-1 bg-accent-blue rounded-full"
-            style={{ width: '75%' }}
-          />
-        </View>
-      </View>
-      <ScrollView className="flex-1 px-5">
-        <Text className="text-3xl font-bold text-gray-900 mb-6 text-center">
-          Select Your Coach
-        </Text>
-        <View className="flex-row items-center justify-center mb-8">
+
+          <Text className="text-gray-200 text-base mb-6">
+            Select the coaching style that suits your journey.
+          </Text>
+
+          {/* Toggle */}
+          <View className="flex-row mb-6">
+            <TouchableOpacity
+              onPress={() => {
+                setActiveCoach('male');
+                setSelectedCoach('male');
+              }}
+              className={`flex-1 py-3 rounded-l-xl items-center ${
+                activeCoach === 'male' ? 'bg-white' : 'bg-white/20'
+              }`}
+            >
+              <Text
+                className={`font-semibold ${
+                  activeCoach === 'male' ? 'text-black' : 'text-white'
+                }`}
+              >
+                Male Coach
+              </Text>
+              {selectedCoach === 'male' && (
+                <Check
+                  size={18}
+                  color={activeCoach === 'male' ? 'black' : 'white'}
+                  className="ml-2"
+                />
+              )}
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={() => {
+                setActiveCoach('female');
+                setSelectedCoach('female');
+              }}
+              className={`flex-1 py-3 rounded-r-xl items-center ${
+                activeCoach === 'female' ? 'bg-white' : 'bg-white/20'
+              }`}
+            >
+              <Text
+                className={`font-semibold ${
+                  activeCoach === 'female' ? 'text-black' : 'text-white'
+                }`}
+              >
+                Female Coach
+              </Text>
+              {selectedCoach === 'female' && (
+                <Check
+                  size={18}
+                  color={activeCoach === 'female' ? 'black' : 'white'}
+                  className="ml-2"
+                />
+              )}
+            </TouchableOpacity>
+          </View>
+
+          {/* Continue Button */}
           <TouchableOpacity
-            className={`items-center mr-4 ${selectedCoach === 'male' ? 'border-2 border-accent-blue rounded-full' : ''}`}
-            onPress={() => setSelectedCoach('male')}
+            disabled={isContinueDisabled}
+            activeOpacity={isContinueDisabled ? 1 : 0.8}
+            onPress={handleNext}
+            className={`py-4 rounded-xl items-center ${
+              isContinueDisabled ? 'bg-blue-400 opacity-50' : 'bg-blue-600'
+            }`}
           >
-            <Image
-              source={{ uri: maleCoachPreview }}
-              className="w-24 h-24 rounded-full"
-              style={{ resizeMode: 'cover' }}
-            />
-            <Text className="text-accent-blue font-semibold text-lg mt-2">
-              Male Coach
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            className={`items-center ${selectedCoach === 'female' ? 'border-2 border-accent-blue rounded-full' : ''}`}
-            onPress={() => setSelectedCoach('female')}
-          >
-            <Image
-              source={{ uri: femaleCoachPreview }}
-              className="w-24 h-24 rounded-full"
-              style={{ resizeMode: 'cover' }}
-            />
-            <Text className="text-accent-blue font-semibold text-lg mt-2">
-              Female Coach
-            </Text>
+            <Text className="text-white font-semibold text-lg">Continue</Text>
           </TouchableOpacity>
         </View>
-        <TouchableOpacity
-          onPress={handleNext}
-          disabled={!selectedCoach}
-          className={`bg-accent-blue rounded-xl h-12 items-center justify-center mb-8 ${!selectedCoach ? 'opacity-50' : ''}`}
-        >
-          <Text className="text-white font-semibold text-base">Next</Text>
-        </TouchableOpacity>
-      </ScrollView>
-    </View>
+      </ImageBackground>
+    </SafeAreaView>
   );
 };
 
