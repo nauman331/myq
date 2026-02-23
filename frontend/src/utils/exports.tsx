@@ -1,5 +1,5 @@
-// export const apiURL = 'https://myq-kj7lt.ondigitalocean.app';
-export const apiURL = 'http://192.168.100.43:3000';
+export const apiURL = 'https://myq-kj7lt.ondigitalocean.app';
+// export const apiURL = 'http://192.168.100.43:3000';
 export const heygenAPIkey =
   'sk_V2_hgu_kBrLjGsXA0O_Y1yEWVOTEFyEyG9CkGtc0mK3Iqdonj2e';
 export const heygenVideoAPIkey =
