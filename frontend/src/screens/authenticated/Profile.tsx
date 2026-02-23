@@ -46,30 +46,22 @@ const Profile = () => {
   const handleUpdateProfile = () => navigation.navigate('UpdateProfile');
 
   const profileData = [
+    { label: 'User ID', value: userdata?.id },
+    { label: 'Username', value: userdata?.username },
+    { label: 'Email', value: userdata?.email },
+    { label: 'Selected Coach', value: userdata?.selectedCoach },
     {
-      label: 'Country',
-      value: userdata?.profile?.country,
+      label: 'Created At',
+      value: userdata?.createdAt
+        ? new Date(userdata.createdAt).toLocaleString()
+        : null,
     },
-    {
-      label: 'Age Range',
-      value: userdata?.profile?.ageRange,
-    },
-    {
-      label: 'Coaching Profile',
-      value: userdata?.profile?.coachingProfile,
-    },
-    {
-      label: 'Skill Tier',
-      value: userdata?.profile?.skillTier,
-    },
-    {
-      label: 'Handicap Index',
-      value: userdata?.profile?.handicapIndex,
-    },
-    {
-      label: 'Has Handicap',
-      value: userdata?.profile?.hasHandicap,
-    },
+    { label: 'Country', value: userdata?.profile?.country },
+    { label: 'Age Range', value: userdata?.profile?.ageRange },
+    { label: 'Coaching Profile', value: userdata?.profile?.coachingProfile },
+    { label: 'Skill Tier', value: userdata?.profile?.skillTier },
+    { label: 'Handicap Index', value: userdata?.profile?.handicapIndex },
+    { label: 'Has Handicap', value: userdata?.profile?.hasHandicap },
     {
       label: 'Physical Comfort',
       value: userdata?.profile?.physicalComfort?.length
@@ -136,8 +128,15 @@ const Profile = () => {
               <Text className="text-slate-500 text-xs font-semibold mb-1">
                 {item.label}
               </Text>
-              <Text className="text-slate-900 font-semibold text-base">
-                {item.value || 'Not Provided'}
+              <Text
+                className="text-slate-900 font-semibold text-base"
+                selectable
+              >
+                {item.value !== undefined &&
+                item.value !== null &&
+                item.value !== ''
+                  ? String(item.value)
+                  : 'Not Provided'}
               </Text>
             </View>
           ))}

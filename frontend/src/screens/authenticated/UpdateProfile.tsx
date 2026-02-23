@@ -29,9 +29,10 @@ const UpdateProfile = () => {
   const [profileData, setProfileData] = useState({
     hasHandicap: userdata?.profile?.hasHandicap || '',
     handicapIndex: userdata?.profile?.handicapIndex || '',
-    country: (userdata?.profile?.country as CountryCode) || 'AU',
+    country: (userdata?.profile?.country as CountryCode) || '',
     ageRange: userdata?.profile?.ageRange || '',
     physicalComfort: userdata?.profile?.physicalComfort || [],
+    selectedCoach: userdata?.selectedCoach || '',
   });
 
   // Derived fields
@@ -218,6 +219,28 @@ const UpdateProfile = () => {
             <Text className="text-gray-700">{option}</Text>
           </TouchableOpacity>
         ))}
+
+        {/* Coach Selection */}
+        <Text className="text-gray-700 font-semibold mb-2 mt-4">Coach</Text>
+        <View className="flex-row mb-6">
+          {['male', 'female'].map(option => (
+            <TouchableOpacity
+              key={option}
+              onPress={() => handleChange('selectedCoach', option)}
+              className={`flex-1 h-12 rounded-xl border-2 items-center justify-center mr-2 ${
+                profileData.selectedCoach === option
+                  ? 'bg-accent-blue border-accent-blue'
+                  : 'bg-gray-50 border-gray-200'
+              }`}
+            >
+              <Text
+                className={`font-semibold ${profileData.selectedCoach === option ? 'text-white' : 'text-gray-700'}`}
+              >
+                {option === 'male' ? 'Male Coach' : 'Female Coach'}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </View>
 
         <TouchableOpacity
           className="bg-blue-700 py-4 rounded-2xl mt-6 shadow items-center"

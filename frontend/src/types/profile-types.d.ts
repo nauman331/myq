@@ -11,8 +11,17 @@ export interface UserProfile {
 }
 
 export interface UserData {
+  id?: number;
   username: string;
   email: string;
+  googleId?: string | null;
+  isVerified?: boolean | number;
+  profilePicture?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+  otp?: string | null;
+  otpExpiry?: string | null;
+  password?: string;
   profile?: UserProfile;
   selectedCoach?: string;
 }
