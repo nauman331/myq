@@ -1,6 +1,13 @@
 import React, { useEffect } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, Image } from 'react-native';
-import { User, Mail, Award, LogOut, Settings } from 'lucide-react-native';
+import {
+  User,
+  Mail,
+  Award,
+  LogOut,
+  Settings,
+  ArrowLeft,
+} from 'lucide-react-native';
 
 import { useDispatch, useSelector } from 'react-redux';
 import { logout } from '../../store/slices/authSlice';
@@ -76,6 +83,14 @@ const Profile = () => {
     <View className="flex-1 bg-slate-100">
       {/* Header */}
       <View className="bg-slate-900 pt-16 pb-8 px-6 rounded-b-[30px]">
+        {/* Back Arrow */}
+        <TouchableOpacity
+          className="absolute left-4 top-16 z-10 p-2"
+          onPress={() => navigation.goBack()}
+          activeOpacity={0.7}
+        >
+          <ArrowLeft size={24} color="white" />
+        </TouchableOpacity>
         <View className="items-center">
           <View className="relative">
             <Image

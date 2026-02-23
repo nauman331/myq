@@ -1,7 +1,7 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import { Room, RoomEvent, Track } from 'livekit-client';
 import { AudioSession } from '@livekit/react-native';
-import { avatarID, heygenAPIkey } from '../../utils/exports';
+import { getAvatarID, heygenAPIkey } from '../../utils/exports';
 import '../../utils/polyfills';
 
 /* -------------------------------------------------------------------------- */
@@ -153,7 +153,7 @@ export const createAvatarSession: any = createAsyncThunk<
     const res = await heygenFetch<any>(`${HEYGEN_BASE}/streaming.new`, {
       method: 'POST',
       body: JSON.stringify({
-        avatar_id: avatarID,
+        avatar_id: getAvatarID(),
         quality: 'high',
         voice: { rate: 1 },
         video_encoding: 'VP8',
@@ -202,7 +202,7 @@ export const startAvatarSession = createAsyncThunk<void, string>(
         method: 'POST',
         body: JSON.stringify({
           session_id,
-          avatar_id: avatarID,
+          avatar_id: getAvatarID(),
           script: {
             type: 'text',
             text: "Hello! Welcome to MyQ Golf Academy. I'm your AI golf coach, here to help you improve your game.",

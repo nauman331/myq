@@ -14,4 +14,5 @@ export interface UserData {
   username: string;
   email: string;
   profile?: UserProfile;
+  selectedCoach?: string;
 }
