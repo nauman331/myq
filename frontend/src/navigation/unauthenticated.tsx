@@ -5,6 +5,7 @@ import InitialScreen from '../screens/unauthenticated/InitialScreen';
 import SignUp from '../screens/unauthenticated/SignUp';
 import SignUpProfile from '../screens/unauthenticated/SignUpProfile';
 import SignUpComplete from '../screens/unauthenticated/SignUpComplete';
+import CoachSelect from '../screens/unauthenticated/CoachSelect';
 import ForgotPassword from '../screens/unauthenticated/ForgotPassword';
 import VerifyOTP from '../screens/unauthenticated/VerifyOTP';
 
@@ -21,6 +22,7 @@ export default function UnauthenticatedStack() {
       <Stack.Screen name="SignIn" component={SignIn} />
       <Stack.Screen name="SignUp" component={SignUp} />
       <Stack.Screen name="SignUpProfile" component={SignUpProfile} />
+      <Stack.Screen name="CoachSelect" component={CoachSelect} />
       <Stack.Screen name="SignUpComplete" component={SignUpComplete} />
       <Stack.Screen name="ForgotPassword" component={ForgotPassword} />
       <Stack.Screen name="VerifyOTP" component={VerifyOTP} />

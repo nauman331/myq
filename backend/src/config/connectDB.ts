@@ -49,7 +49,6 @@ export async function connectDB() {
     console.log(`Connected to MySQL database: ${DATABASE_NAME}`);
 
     await userMigration();
-
     return pool;
   } catch (err) {
     console.error("Database connection failed: ", err);

@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity, StatusBar } from 'react-native';
+import { View, Text, TouchableOpacity, StatusBar, Image } from 'react-native';
 import React from 'react';
 import { ArrowLeft } from 'lucide-react-native';
 import { useSubmit } from '../../apiHooks/useSubmit';
@@ -9,6 +9,7 @@ const SignUpComplete: React.FC<{ navigation: any; route: any }> = ({
   route,
 }) => {
   const { formData } = route.params;
+  const coachImage = formData.coachImage || null;
   const { mutateAsync, isPending } = useSubmit({
     endpoint: '/api/v1/auth/register',
   });
@@ -19,6 +20,8 @@ const SignUpComplete: React.FC<{ navigation: any; route: any }> = ({
         username: `${formData.firstName} ${formData.lastName}`,
         email: formData.email,
         password: formData.password,
+        selectedCoach: formData.selectedCoach,
+        coachImage: formData.coachImage,
         profile: {
           hasHandicap: formData.hasHandicap,
           handicapIndex: formData.handicapIndex || null,
@@ -75,15 +78,33 @@ const SignUpComplete: React.FC<{ navigation: any; route: any }> = ({
 
       <View className="flex-1 justify-center">
         <View className="items-center mb-8">
-          <View className="bg-accent-blue rounded-full h-20 w-20 items-center justify-center mb-6">
-            <Text className="text-white text-3xl">✓</Text>
-          </View>
+          {coachImage ? (
+            <View className="rounded-full h-20 w-20 items-center justify-center mb-6 overflow-hidden bg-accent-blue">
+              <Image
+                source={{ uri: coachImage }}
+                className="h-20 w-20"
+                style={{ resizeMode: 'cover' }}
+              />
+            </View>
+          ) : (
+            <View className="bg-accent-blue rounded-full h-20 w-20 items-center justify-center mb-6">
+              <Text className="text-white text-3xl">✓</Text>
+            </View>
+          )}
           <Text className="text-3xl font-bold text-gray-900 mb-2 text-center">
             Registration Complete!
           </Text>
           <Text className="text-gray-600 text-center">
             Welcome {formData.firstName}! Here's your profile summary:
           </Text>
+          {formData.selectedCoach && (
+            <Text className="text-gray-700 text-center mt-2">
+              Selected Coach:{' '}
+              {formData.selectedCoach === 'male'
+                ? 'Male Coach'
+                : 'Female Coach'}
+            </Text>
+          )}
         </View>
 
         <View className="bg-gray-50 rounded-xl p-4 mb-8">

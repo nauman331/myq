@@ -10,6 +10,7 @@ export async function userMigration() {
       profile JSON,
       googleId VARCHAR(100),
       profilePicture VARCHAR(255),
+      selectedCoach VARCHAR(50),
       isVerified BOOLEAN DEFAULT FALSE,
       otp VARCHAR(6),
       otpExpiry DATETIME,

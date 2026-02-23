@@ -11,7 +11,8 @@ const generateOTP = (): string => {
 
 const register = async (req: Request, res: Response) => {
   try {
-    const { username, password, email, profile } = req.body as IUser;
+    const { username, password, email, profile, selectedCoach } =
+      req.body as IUser & { selectedCoach?: string };
     if (!username || !password || !email || !profile) {
       return res.status(400).json({ message: "Missing required fields" });
     }
@@ -31,12 +32,13 @@ const register = async (req: Request, res: Response) => {
     await sendPasswordResetEmail(email, otp);
 
     await pool.query(
-      "INSERT INTO users (username, email, password, profile, isVerified, otp, otpExpiry) VALUES (?, ?, ?, ?, ?, ?, ?)",
+      "INSERT INTO users (username, email, password, profile, selectedCoach, isVerified, otp, otpExpiry) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
       [
         username,
         email,
         hashedPassword,
         JSON.stringify(profile),
+        selectedCoach || null,
         0,
         otp,
         otpExpiry,
