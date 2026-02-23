@@ -10,36 +10,30 @@ export async function connectDB() {
   const DB_HOST = String(process.env.DB_HOST);
   const DB_PORT = Number(process.env.DB_PORT);
   const DB_USER = String(process.env.DB_USER);
-  const DB_PASSWORD = String(process.env.DB_PASSWORD);
+  const DB_PASS = String(process.env.DB_PASS);
 
   if (!initialPool) {
     initialPool = mysql.createPool({
       host: DB_HOST,
-      user: DB_USER,
-      password: DB_PASSWORD,
       port: DB_PORT,
+      user: DB_USER,
+      password: DB_PASS,
       waitForConnections: true,
       connectionLimit: 10,
       queueLimit: 0,
-      ssl: {
-        rejectUnauthorized: false,
-      },
     });
   }
 
   if (!pool) {
     pool = mysql.createPool({
       host: DB_HOST,
-      user: DB_USER,
-      password: DB_PASSWORD,
       database: DATABASE_NAME,
       port: DB_PORT,
+      user: DB_USER,
+      password: DB_PASS,
       waitForConnections: true,
       connectionLimit: 10,
       queueLimit: 0,
-      ssl: {
-        rejectUnauthorized: false,
-      },
     });
   }
 
