@@ -216,6 +216,56 @@ const deleteMe = async (req: Request, res: Response) => {
   }
 };
 
+const updateProfile = async (req: Request, res: Response) => {
+  try {
+    const user = (req as any).user;
+    if (!user) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const { username, profile, selectedCoach, profilePicture } =
+      req.body as Partial<IUser>;
+    const updates: any = {};
+    if (username) updates.username = username;
+    if (profile) updates.profile = JSON.stringify(profile);
+    if (selectedCoach !== undefined) updates.selectedCoach = selectedCoach;
+    if (profilePicture !== undefined) updates.profilePicture = profilePicture;
+
+    if (Object.keys(updates).length === 0) {
+      return res.status(400).json({ message: "No fields to update" });
+    }
+
+    // Build SET clause dynamically
+    const setClause = Object.keys(updates)
+      .map((key) => `${key} = ?`)
+      .join(", ");
+    const values = Object.values(updates);
+    values.push(user.id);
+
+    await pool.query(`UPDATE users SET ${setClause} WHERE id = ?`, values);
+
+    // Fetch updated user
+    const [rows] = await pool.query("SELECT * FROM users WHERE id = ?", [
+      user.id,
+    ]);
+    const updatedUser =
+      Array.isArray(rows) && (rows as any[]).length > 0
+        ? (rows as any[])[0]
+        : null;
+    if (!updatedUser) {
+      return res.status(404).json({ message: "User not found after update" });
+    }
+
+    return res.status(200).json({
+      message: "Profile updated successfully",
+      user: { ...updatedUser, profile: JSON.parse(updatedUser.profile) },
+    });
+  } catch (error) {
+    console.error("Update profile error:", error);
+    return res.status(500).json({ message: "Failed to update profile" });
+  }
+};
+
 const resetPassword = async (req: Request, res: Response) => {
   try {
     const { email, password, otp } = req.body as IUser & { otp: string };
@@ -274,4 +324,5 @@ export {
   deleteMe,
   resetPassword,
   doGoogleLogin,
+  updateProfile,
 };

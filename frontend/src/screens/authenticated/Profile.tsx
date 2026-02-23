@@ -51,7 +51,7 @@ const Profile = () => {
     { label: 'Email', value: userdata?.email },
     { label: 'Selected Coach', value: userdata?.selectedCoach },
     {
-      label: 'Created At',
+      label: 'Joined On',
       value: userdata?.createdAt
         ? new Date(userdata.createdAt).toLocaleString()
         : null,

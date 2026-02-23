@@ -12,6 +12,8 @@ export interface IUser {
     skillTier: string;
     coachingProfile: string;
   };
+  selectedCoach?: string;
+  profilePicture?: string;
   role: "customer" | "admin" | "support" | "collector";
   isVerified: boolean;
   otp?: string;

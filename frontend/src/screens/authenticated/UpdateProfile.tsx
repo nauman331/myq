@@ -13,6 +13,8 @@ import {
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '../../store/store';
 import { UserData } from '../../types/profile-types';
+import { useSubmit } from '../../apiHooks/useSubmit';
+import { setuser } from '../../store/slices/authSlice';
 import CountryPicker, {
   Country,
   CountryCode,
@@ -33,6 +35,12 @@ const UpdateProfile = () => {
     ageRange: userdata?.profile?.ageRange || '',
     physicalComfort: userdata?.profile?.physicalComfort || [],
     selectedCoach: userdata?.selectedCoach || '',
+  });
+
+  const updateProfileMutation = useSubmit({
+    method: 'PUT',
+    endpoint: '/api/v1/auth/me',
+    isAuth: true,
   });
 
   // Derived fields
@@ -68,13 +76,33 @@ const UpdateProfile = () => {
     }));
   };
 
-  const handleSubmit = () => {
-    // dispatch(updateProfile({ ...profileData, skillTier, coachingProfile }));
-    Toast.show({
-      type: ALERT_TYPE.SUCCESS,
-      title: 'Success',
-      textBody: 'Profile updated successfully!',
-    });
+  const handleSubmit = async () => {
+    try {
+      const payload = {
+        username: userdata.username,
+        profile: {
+          ...profileData,
+          skillTier,
+          coachingProfile,
+        },
+        selectedCoach: profileData.selectedCoach,
+      };
+      const res = await updateProfileMutation.mutateAsync(payload);
+      if (res && res.user) {
+        dispatch(setuser(res.user));
+      }
+      Toast.show({
+        type: ALERT_TYPE.SUCCESS,
+        title: 'Success',
+        textBody: 'Profile updated successfully!',
+      });
+    } catch (err: any) {
+      Toast.show({
+        type: ALERT_TYPE.DANGER,
+        title: 'Error',
+        textBody: err.message || 'Failed to update profile',
+      });
+    }
   };
 
   return (
