@@ -10,7 +10,7 @@ export async function connectDB() {
   const DB_HOST = String(process.env.DB_HOST);
   const DB_PORT = Number(process.env.DB_PORT);
   const DB_USER = String(process.env.DB_USER);
-  const DB_PASS = String(process.env.DB_PASS);
+  const DB_PASS = String(process.env.DB_PASSWORD);
 
   if (!initialPool) {
     initialPool = mysql.createPool({
@@ -21,6 +21,9 @@ export async function connectDB() {
       waitForConnections: true,
       connectionLimit: 10,
       queueLimit: 0,
+      ssl: {
+        rejectUnauthorized: false,
+      },
     });
   }
 
@@ -34,6 +37,9 @@ export async function connectDB() {
       waitForConnections: true,
       connectionLimit: 10,
       queueLimit: 0,
+      ssl: {
+        rejectUnauthorized: false,
+      },
     });
   }
 
