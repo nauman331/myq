@@ -1,25 +1,18 @@
-import { View, Text, TouchableOpacity, ScrollView, Image } from 'react-native';
 import React, { useEffect } from 'react';
-import {
-  User,
-  Mail,
-  Phone,
-  LogOut,
-  Settings,
-  Award,
-} from 'lucide-react-native';
+import { View, Text, TouchableOpacity, ScrollView, Image } from 'react-native';
+import { User, Mail, Award, LogOut, Settings } from 'lucide-react-native';
 
 import { useDispatch, useSelector } from 'react-redux';
 import { logout } from '../../store/slices/authSlice';
 import { RootState } from '../../store/store';
 import defaultprofilepic from '../../assets/profile.jpeg';
 import { UserData } from '../../types/profile-types';
-
 import { useNavigation } from '@react-navigation/native';
 import type { StackNavigationProp } from '@react-navigation/stack';
 
 const Profile = () => {
   const dispatch = useDispatch();
+
   type AuthStackParamList = {
     Home: undefined;
     Activity: undefined;
@@ -29,7 +22,9 @@ const Profile = () => {
     Result: undefined;
     SpeakScreen: undefined;
   };
+
   const navigation = useNavigation<StackNavigationProp<AuthStackParamList>>();
+
   const { userdata } = useSelector((state: RootState) => state.auth) as {
     userdata: UserData;
   };
@@ -40,150 +35,119 @@ const Profile = () => {
     }
   }, [userdata, dispatch]);
 
-  const handleLogout = () => {
-    dispatch(logout());
-  };
+  const handleLogout = () => dispatch(logout());
+  const handleUpdateProfile = () => navigation.navigate('UpdateProfile');
 
-  const handleUpdateProfile = () => {
-    navigation.navigate('UpdateProfile');
-  };
+  const profileData = [
+    {
+      label: 'Country',
+      value: userdata?.profile?.country,
+    },
+    {
+      label: 'Age Range',
+      value: userdata?.profile?.ageRange,
+    },
+    {
+      label: 'Coaching Profile',
+      value: userdata?.profile?.coachingProfile,
+    },
+    {
+      label: 'Skill Tier',
+      value: userdata?.profile?.skillTier,
+    },
+    {
+      label: 'Handicap Index',
+      value: userdata?.profile?.handicapIndex,
+    },
+    {
+      label: 'Has Handicap',
+      value: userdata?.profile?.hasHandicap,
+    },
+    {
+      label: 'Physical Comfort',
+      value: userdata?.profile?.physicalComfort?.length
+        ? userdata.profile.physicalComfort.join(', ')
+        : null,
+      fullWidth: true,
+    },
+  ];
 
   return (
-    <View className="flex-1 bg-gradient-to-b from-blue-900 to-blue-700">
+    <View className="flex-1 bg-slate-100">
       {/* Header */}
-      <View className="px-6 pt-14 pb-8">
+      <View className="bg-slate-900 pt-16 pb-8 px-6 rounded-b-[30px]">
         <View className="items-center">
-          <View className="bg-white rounded-full h-28 w-28 items-center justify-center shadow-2xl mb-4 border-4 border-blue-300">
+          <View className="relative">
             <Image
               source={defaultprofilepic}
-              alt="default profile pic"
-              className="h-28 w-28 rounded-full"
-              style={{ resizeMode: 'cover' }}
+              className="h-24 w-24 rounded-full border-4 border-white"
+              resizeMode="cover"
             />
           </View>
-          <Text className="text-3xl font-extrabold text-white mb-1 tracking-wide">
+
+          <Text className="text-white text-2xl font-bold mt-4">
             {userdata?.username}
           </Text>
-          <Text className="text-base text-blue-200 mb-2">
-            {userdata?.email}
-          </Text>
-          <Text className="text-lg text-blue-100 font-medium">
-            Manage your account settings
-          </Text>
+
+          <View className="flex-row items-center mt-2">
+            <Mail size={14} color="#cbd5e1" />
+            <Text className="text-slate-300 ml-2 text-sm">
+              {userdata?.email}
+            </Text>
+          </View>
         </View>
       </View>
 
-      {/* Content Card */}
+      {/* Content */}
       <ScrollView
         showsVerticalScrollIndicator={false}
-        className="flex-1 bg-white rounded-t-[36px] px-6 pt-10 shadow-2xl"
-        contentContainerStyle={{ paddingBottom: 40 }}
+        contentContainerStyle={{ paddingBottom: 140 }}
+        className="px-5 pt-6"
       >
-        {/* Profile Info Section */}
-        <View className="mb-8">
-          <Text className="font-extrabold text-blue-900 mb-6 text-xl tracking-wide">
-            Account Information
-          </Text>
+        {/* Section Title */}
+        <Text className="text-slate-800 text-lg font-bold mb-4">
+          Account Information
+        </Text>
 
-          {/* Info List */}
-          {[
-            {
-              label: 'Username',
-              value: userdata?.username,
-              icon: <User color="#0c4a6e" size={22} />,
-            },
-            {
-              label: 'Email',
-              value: userdata?.email,
-              icon: <Mail color="#0c4a6e" size={22} />,
-            },
-            {
-              label: 'Country',
-              value: userdata?.profile?.country || 'Not Provided',
-              icon: <User color="#0c4a6e" size={22} />,
-            },
-            {
-              label: 'Age Range',
-              value: userdata?.profile?.ageRange || 'Not Provided',
-              icon: <User color="#0c4a6e" size={22} />,
-            },
-            {
-              label: 'Coaching Profile',
-              value: userdata?.profile?.coachingProfile || 'Not Provided',
-              icon: <User color="#0c4a6e" size={22} />,
-            },
-            {
-              label: 'Skill Tier',
-              value: userdata?.profile?.skillTier || 'Not Provided',
-              icon: <Award color="#0c4a6e" size={22} />,
-            },
-            {
-              label: 'Handicap Index',
-              value: userdata?.profile?.handicapIndex || 'Not Provided',
-              icon: <Award color="#0c4a6e" size={22} />,
-            },
-            {
-              label: 'Has Handicap',
-              value: userdata?.profile?.hasHandicap || 'Not Provided',
-              icon: <Award color="#0c4a6e" size={22} />,
-            },
-            {
-              label: 'Physical Comfort',
-              value: userdata?.profile?.physicalComfort?.length
-                ? userdata.profile.physicalComfort.join(', ')
-                : 'Not Provided',
-              icon: <Award color="#0c4a6e" size={22} />,
-            },
-          ].map((item, idx) => (
+        {/* Grid Layout */}
+        <View className="flex-row flex-wrap justify-between">
+          {profileData.map(item => (
             <View
               key={item.label}
-              className={`flex-row items-center bg-gray-50 p-4 rounded-2xl border border-gray-200 mb-3 ${idx === 0 ? 'mt-0' : ''}`}
-              style={{ elevation: 2 }}
+              className={`bg-white rounded-2xl p-4 mb-4 shadow-sm border border-slate-200 ${
+                item.fullWidth ? 'w-full' : 'w-[48%]'
+              }`}
             >
-              <View className="bg-blue-100 p-3 rounded-full mr-3">
-                {item.icon}
-              </View>
-              <View className="flex-1">
-                <Text className="text-gray-500 text-xs font-semibold mb-1">
-                  {item.label}
-                </Text>
-                <Text className="text-gray-900 font-semibold text-base">
-                  {item.value}
-                </Text>
-              </View>
+              <Text className="text-slate-500 text-xs font-semibold mb-1">
+                {item.label}
+              </Text>
+              <Text className="text-slate-900 font-semibold text-base">
+                {item.value || 'Not Provided'}
+              </Text>
             </View>
           ))}
         </View>
-
-        {/* Actions */}
-        <View className="mb-8">
-          <TouchableOpacity
-            className="flex-row items-center bg-blue-50 px-4 py-4 rounded-2xl border border-blue-200 mb-3 shadow"
-            activeOpacity={0.8}
-            onPress={handleUpdateProfile}
-          >
-            <View className="bg-blue-100 p-3 rounded-full mr-3">
-              <Settings color="#0c4a6e" size={22} />
-            </View>
-            <Text className="text-blue-900 font-bold text-base flex-1">
-              Update Profile
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            onPress={handleLogout}
-            className="flex-row items-center bg-red-50 px-4 py-4 mb-20 rounded-2xl border border-red-200 shadow"
-            activeOpacity={0.8}
-          >
-            <View className="bg-red-100 p-3 rounded-full mr-3">
-              <LogOut color="#dc2626" size={22} />
-            </View>
-            <Text className="text-red-600 font-bold text-base flex-1">
-              Logout
-            </Text>
-          </TouchableOpacity>
-        </View>
       </ScrollView>
+
+      {/* Sticky Bottom Actions */}
+      <View className="absolute bottom-6 left-5 right-5 flex-row items-center">
+        <TouchableOpacity
+          activeOpacity={0.8}
+          onPress={handleUpdateProfile}
+          className="flex-1 bg-blue-600 py-4 rounded-xl flex-row items-center justify-center mr-3 shadow-md"
+        >
+          <Settings size={18} color="white" />
+          <Text className="text-white font-semibold ml-2">Update Profile</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          activeOpacity={0.8}
+          onPress={handleLogout}
+          className="bg-red-100 p-4 rounded-xl border border-red-200"
+        >
+          <LogOut size={18} color="#dc2626" />
+        </TouchableOpacity>
+      </View>
     </View>
   );
 };
