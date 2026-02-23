@@ -8,13 +8,8 @@ import {
   SafeAreaView,
 } from 'react-native';
 import { ArrowLeft, Check } from 'lucide-react-native';
-
-const maleCoachPreview =
-  'https://files2.heygen.ai/avatar/v3/ff50f874d821400cbaefde9ff92b6a73_55850/preview_talk_1.webp';
-
-const femaleCoachPreview =
-  'https://files2.heygen.ai/avatar/v3/2c3af0a2db924781a1dad7500778e218_55890/preview_talk_1.webp';
-
+import femaleCoachPreview from '../../assets/female-coach.png';
+import maleCoachPreview from '../../assets/male-coach.png';
 const CoachSelect: React.FC<{ navigation: any; route: any }> = ({
   navigation,
   route,
@@ -47,7 +42,7 @@ const CoachSelect: React.FC<{ navigation: any; route: any }> = ({
       <StatusBar barStyle="light-content" />
 
       <ImageBackground
-        source={{ uri: currentImage }}
+        source={currentImage}
         className="flex-1 justify-between"
         resizeMode="cover"
       >

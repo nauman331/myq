@@ -81,7 +81,7 @@ const SignUpComplete: React.FC<{ navigation: any; route: any }> = ({
           {coachImage ? (
             <View className="rounded-full h-20 w-20 items-center justify-center mb-6 overflow-hidden bg-accent-blue">
               <Image
-                source={{ uri: coachImage }}
+                source={typeof coachImage === 'string' ? { uri: coachImage } : coachImage}
                 className="h-20 w-20"
                 style={{ resizeMode: 'cover' }}
               />
@@ -92,7 +92,7 @@ const SignUpComplete: React.FC<{ navigation: any; route: any }> = ({
             </View>
           )}
           <Text className="text-3xl font-bold text-gray-900 mb-2 text-center">
-            Registration Complete!
+            Confirm Details!
           </Text>
           <Text className="text-gray-600 text-center">
             Welcome {formData.firstName}! Here's your profile summary:
