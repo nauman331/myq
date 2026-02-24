@@ -11,7 +11,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AlertNotificationRoot } from 'react-native-alert-notification';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { setuser } from './src/store/slices/authSlice';
+import { setuser, logout } from './src/store/slices/authSlice';
 import { apiURL } from './src/utils/exports';
 
 const queryClient = new QueryClient({
@@ -42,11 +42,14 @@ const AppContent: React.FC = () => {
           if (response.ok) {
             const data = await response.json();
             console.log('Fetched user data:', data);
+            console.log('User data structure:', data);
             dispatch(setuser(data.user));
           } else {
+            dispatch(logout());
             console.error('Failed to fetch user data');
           }
         } catch (error) {
+          dispatch(logout());
           console.error('Error fetching user data:', error);
         }
       }

@@ -192,9 +192,17 @@ const getMe = async (req: Request, res: Response) => {
       return res.status(404).json({ message: "User not found" });
     }
 
+    let profileValue = userData.profile;
+    if (typeof profileValue === "string") {
+      try {
+        profileValue = JSON.parse(profileValue);
+      } catch (e) {
+        // If parsing fails, keep as string
+      }
+    }
     return res
       .status(200)
-      .json({ user: { ...userData, profile: JSON.parse(userData.profile) } });
+      .json({ user: { ...userData, profile: profileValue } });
   } catch (error) {
     console.error("Get me error:", error);
     return res.status(500).json({ message: "Failed to fetch user data" });
