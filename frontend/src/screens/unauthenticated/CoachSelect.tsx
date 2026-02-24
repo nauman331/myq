@@ -7,138 +7,86 @@ import {
   StatusBar,
   SafeAreaView,
 } from 'react-native';
-import { ArrowLeft, Check } from 'lucide-react-native';
+import { ChevronLeft, Check } from 'lucide-react-native';
 import femaleCoachPreview from '../../assets/female-coach.png';
 import maleCoachPreview from '../../assets/male-coach.png';
+
 const CoachSelect: React.FC<{ navigation: any; route: any }> = ({
   navigation,
   route,
 }) => {
   const { formData } = route.params;
-
-  const [activeCoach, setActiveCoach] = useState<'male' | 'female'>('male');
-  const [selectedCoach, setSelectedCoach] = useState<'male' | 'female' | null>(
-    'male',
-  );
-
-  const currentImage =
-    activeCoach === 'male' ? maleCoachPreview : femaleCoachPreview;
-
-  const handleNext = () => {
-    if (!selectedCoach) return;
-
-    navigation.navigate('SignUpComplete', {
-      formData: {
-        ...formData,
-        selectedCoach,
-      },
-    });
-  };
-
-  const isContinueDisabled = !selectedCoach;
+  const [selectedCoach, setSelectedCoach] = useState<'male' | 'female'>('male');
 
   return (
-    <SafeAreaView className="flex-1 bg-black">
+    <View className="flex-1 bg-black">
       <StatusBar barStyle="light-content" />
-
       <ImageBackground
-        source={currentImage}
-        className="flex-1 justify-between"
+        source={
+          selectedCoach === 'male' ? maleCoachPreview : femaleCoachPreview
+        }
+        className="flex-1"
         resizeMode="cover"
       >
-        {/* Dark Overlay */}
-        <View className="absolute inset-0 bg-black/40" />
-
-        {/* Header */}
-        <View className="px-6 pt-6 flex-row items-center justify-between">
-          <TouchableOpacity
-            onPress={() => navigation.goBack()}
-            className="flex-row items-center"
-          >
-            <ArrowLeft size={22} color="white" />
-            <Text className="ml-2 text-white font-semibold">Back</Text>
-          </TouchableOpacity>
-
-          <Text className="text-white font-medium">Step 3 of 4</Text>
-        </View>
-
-        {/* Bottom Section */}
-        <View className="px-6 pb-10">
-          <Text className="text-white text-3xl font-bold mb-3">
-            Choose Your Coach
-          </Text>
-
-          <Text className="text-gray-200 text-base mb-6">
-            Select the coaching style that suits your journey.
-          </Text>
-
-          {/* Toggle */}
-          <View className="flex-row mb-6">
+        <View className="absolute inset-0 bg-black/50" />
+        <SafeAreaView className="flex-1 justify-between px-8 py-6">
+          <View className="flex-row items-center justify-between">
             <TouchableOpacity
-              onPress={() => {
-                setActiveCoach('male');
-                setSelectedCoach('male');
-              }}
-              className={`flex-1 py-3 rounded-l-xl items-center ${
-                activeCoach === 'male' ? 'bg-white' : 'bg-white/20'
-              }`}
+              onPress={() => navigation.goBack()}
+              className="bg-white/10 p-2.5 rounded-full border border-white/20"
             >
-              <Text
-                className={`font-semibold ${
-                  activeCoach === 'male' ? 'text-black' : 'text-white'
-                }`}
-              >
-                Male Coach
-              </Text>
-              {selectedCoach === 'male' && (
-                <Check
-                  size={18}
-                  color={activeCoach === 'male' ? 'black' : 'white'}
-                  className="ml-2"
-                />
-              )}
+              <ChevronLeft size={20} color="white" />
             </TouchableOpacity>
-
-            <TouchableOpacity
-              onPress={() => {
-                setActiveCoach('female');
-                setSelectedCoach('female');
-              }}
-              className={`flex-1 py-3 rounded-r-xl items-center ${
-                activeCoach === 'female' ? 'bg-white' : 'bg-white/20'
-              }`}
-            >
-              <Text
-                className={`font-semibold ${
-                  activeCoach === 'female' ? 'text-black' : 'text-white'
-                }`}
-              >
-                Female Coach
-              </Text>
-              {selectedCoach === 'female' && (
-                <Check
-                  size={18}
-                  color={activeCoach === 'female' ? 'black' : 'white'}
-                  className="ml-2"
-                />
-              )}
-            </TouchableOpacity>
+            <Text className="text-white/60 text-[10px] font-black uppercase tracking-widest">
+              Step 03 / 03
+            </Text>
           </View>
 
-          {/* Continue Button */}
-          <TouchableOpacity
-            disabled={isContinueDisabled}
-            activeOpacity={isContinueDisabled ? 1 : 0.8}
-            onPress={handleNext}
-            className={`py-4 rounded-xl items-center ${
-              isContinueDisabled ? 'bg-blue-400 opacity-50' : 'bg-blue-600'
-            }`}
-          >
-            <Text className="text-white font-semibold text-lg">Continue</Text>
-          </TouchableOpacity>
-        </View>
+          <View className="mb-6">
+            <Text className="text-white text-4xl font-black tracking-tight mb-2">
+              Choose Your <Text className="text-[#0066FF]">Coach.</Text>
+            </Text>
+            <Text className="text-gray-300 text-sm mb-8">
+              Select the neural voice and coaching style.
+            </Text>
+
+            <View className="flex-row bg-white/10 p-1.5 rounded-[28px] border border-white/10 mb-8">
+              {['male', 'female'].map(opt => (
+                <TouchableOpacity
+                  key={opt}
+                  onPress={() => setSelectedCoach(opt as any)}
+                  className={`flex-1 py-4 rounded-[22px] items-center flex-row justify-center ${selectedCoach === opt ? 'bg-white' : 'bg-transparent'}`}
+                >
+                  <Text
+                    className={`font-black uppercase tracking-widest text-[10px] ${selectedCoach === opt ? 'text-[#0F172A]' : 'text-white'}`}
+                  >
+                    {opt} coach
+                  </Text>
+                  {selectedCoach === opt && (
+                    <View className="ml-2 bg-[#0066FF] rounded-full p-0.5">
+                      <Check size={10} color="white" strokeWidth={4} />
+                    </View>
+                  )}
+                </TouchableOpacity>
+              ))}
+            </View>
+
+            <TouchableOpacity
+              onPress={() =>
+                navigation.navigate('SignUpComplete', {
+                  formData: { ...formData, selectedCoach },
+                })
+              }
+              className="bg-[#0066FF] py-5 rounded-[24px] items-center shadow-xl shadow-blue-500/40"
+            >
+              <Text className="text-white font-black text-lg">
+                Confirm Selection
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </SafeAreaView>
       </ImageBackground>
-    </SafeAreaView>
+    </View>
   );
 };
 

@@ -1,14 +1,22 @@
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
   TouchableOpacity,
   TextInput,
   ScrollView,
-  Image,
   StatusBar,
+  SafeAreaView,
+  ActivityIndicator,
 } from 'react-native';
-import React, { useState, useEffect } from 'react';
-import { ArrowLeft, Mail, Lock, Eye, EyeClosed } from 'lucide-react-native';
+import {
+  ChevronLeft,
+  Mail,
+  Lock,
+  Eye,
+  EyeOff,
+  RefreshCw,
+} from 'lucide-react-native';
 import { useSubmit } from '../../apiHooks/useSubmit';
 import { ALERT_TYPE, Toast } from 'react-native-alert-notification';
 
@@ -59,27 +67,26 @@ const ForgotPassword: React.FC<{ navigation: any }> = ({ navigation }) => {
     if (!email) {
       Toast.show({
         type: ALERT_TYPE.WARNING,
-        title: 'Invalid Input',
-        textBody: 'Please enter your email address',
+        title: 'Input Required',
+        textBody: 'Please enter your network email.',
       });
       return;
     }
-
     try {
       await sendOTP({ email });
-      Toast.show({
-        type: ALERT_TYPE.SUCCESS,
-        title: 'Success',
-        textBody: 'OTP has been sent to your email',
-      });
       setStep(2);
       setTimer(120);
       setCanResend(false);
+      Toast.show({
+        type: ALERT_TYPE.SUCCESS,
+        title: 'Code Transmitted',
+        textBody: 'Verification key sent to your email.',
+      });
     } catch (error: any) {
       Toast.show({
         type: ALERT_TYPE.DANGER,
-        title: 'Error',
-        textBody: error.message || 'Failed to send OTP',
+        title: 'Transmission Error',
+        textBody: error.message || 'Failed to send code.',
       });
     }
   };
@@ -88,51 +95,51 @@ const ForgotPassword: React.FC<{ navigation: any }> = ({ navigation }) => {
     if (!otp || otp.length !== 6) {
       Toast.show({
         type: ALERT_TYPE.WARNING,
-        title: 'Invalid OTP',
-        textBody: 'Please enter a valid 6-digit OTP',
+        title: 'Invalid Key',
+        textBody: 'Please enter the 6-digit code.',
       });
       return;
     }
-
     try {
       await verifyOTP({ email, otp });
+      setStep(3);
       Toast.show({
         type: ALERT_TYPE.SUCCESS,
-        title: 'Success',
-        textBody: 'OTP verified successfully',
+        title: 'Access Granted',
+        textBody: 'Identity verified. Set your new key.',
       });
-      setStep(3);
     } catch (error: any) {
       Toast.show({
         type: ALERT_TYPE.DANGER,
-        title: 'Error',
-        textBody: error.message || 'OTP verification failed',
+        title: 'Verification Failed',
+        textBody: error.message || 'Invalid code provided.',
       });
     }
   };
 
+  // --- RESTORED & ENHANCED RESET HANDLER ---
   const handleResetPassword = async () => {
     if (!newPassword || !confirmPassword) {
       Toast.show({
         type: ALERT_TYPE.WARNING,
-        title: 'Invalid Input',
-        textBody: 'Please fill in all fields',
+        title: 'Input Missing',
+        textBody: 'Please fill in all security fields.',
       });
       return;
     }
     if (newPassword !== confirmPassword) {
       Toast.show({
         type: ALERT_TYPE.WARNING,
-        title: 'Password Mismatch',
-        textBody: 'Passwords do not match',
+        title: 'Mismatch',
+        textBody: 'Security keys do not match.',
       });
       return;
     }
     if (newPassword.length < 6) {
       Toast.show({
         type: ALERT_TYPE.WARNING,
-        title: 'Weak Password',
-        textBody: 'Password must be at least 6 characters',
+        title: 'Weak Key',
+        textBody: 'Security key must be at least 6 characters.',
       });
       return;
     }
@@ -141,37 +148,36 @@ const ForgotPassword: React.FC<{ navigation: any }> = ({ navigation }) => {
       await resetPassword({ email, otp, password: newPassword });
       Toast.show({
         type: ALERT_TYPE.SUCCESS,
-        title: 'Success',
-        textBody: 'Password has been reset successfully',
+        title: 'Update Complete',
+        textBody: 'Your security key has been successfully recalibrated.',
       });
       navigation.navigate('SignIn');
     } catch (error: any) {
       Toast.show({
         type: ALERT_TYPE.DANGER,
-        title: 'Error',
-        textBody: error.message || 'Failed to reset password',
+        title: 'Update Failed',
+        textBody: error.message || 'Failed to reset password.',
       });
     }
   };
 
   const handleResendOTP = async () => {
     if (!canResend) return;
-
     try {
       await sendOTP({ email });
-      Toast.show({
-        type: ALERT_TYPE.SUCCESS,
-        title: 'Success',
-        textBody: 'OTP has been resent to your email',
-      });
       setTimer(120);
       setCanResend(false);
       setOtp('');
+      Toast.show({
+        type: ALERT_TYPE.SUCCESS,
+        title: 'Key Regenerated',
+        textBody: 'A new verification code has been dispatched.',
+      });
     } catch (error: any) {
       Toast.show({
         type: ALERT_TYPE.DANGER,
         title: 'Error',
-        textBody: error.message || 'Failed to resend OTP',
+        textBody: error.message,
       });
     }
   };
@@ -180,230 +186,224 @@ const ForgotPassword: React.FC<{ navigation: any }> = ({ navigation }) => {
     switch (step) {
       case 1:
         return {
-          title: 'Reset Password',
-          subtitle: 'Enter your email to receive a verification code',
+          tag: 'Phase 01',
+          title: 'Reset Access',
+          subtitle: 'Enter your email to receive a secure code.',
         };
       case 2:
         return {
-          title: 'Enter Code',
-          subtitle: 'Verify your identity with the code sent',
+          tag: 'Phase 02',
+          title: 'Verify Identity',
+          subtitle: `Enter the 6-digit key sent to ${email}`,
         };
       case 3:
         return {
-          title: 'New Password',
-          subtitle: 'Create a strong password for your account',
+          tag: 'Phase 03',
+          title: 'New Security Key',
+          subtitle: 'Set a high-strength password for your account.',
         };
+      default:
+        return { tag: '', title: '', subtitle: '' };
     }
   };
 
   const headerContent = getHeaderContent();
 
   return (
-    <View className="flex-1 bg-white">
+    <SafeAreaView className="flex-1 bg-[#F4F7FB]">
       <StatusBar barStyle="dark-content" />
-
-      {/* Header with Back Button */}
-      <View className="flex-row items-center px-5 pt-14 pb-4">
+      <View className="flex-row items-center px-6 py-4">
         <TouchableOpacity
           onPress={() => navigation.goBack()}
-          className="flex-row items-center"
+          className="bg-white p-2.5 rounded-full shadow-sm border border-[#E2E8F0]"
         >
-          <ArrowLeft color="#1E40AF" size={24} />
-          <Text className="text-accent-blue font-semibold text-base ml-2">
-            Back
-          </Text>
+          <ChevronLeft size={20} color="#0F172A" />
         </TouchableOpacity>
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false} className="flex-1 px-5">
-        {/* Title */}
-        <Text className="text-3xl font-bold text-gray-900 mb-2">
-          {headerContent?.title}
-        </Text>
-        <Text className="text-gray-600 mb-8">{headerContent?.subtitle}</Text>
-        {/* Step 1: Email Input */}
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        className="flex-1 px-8 pt-4"
+      >
+        <View className="mb-10">
+          <Text className="text-[10px] font-black text-[#0066FF] uppercase tracking-[4px] mb-2">
+            {headerContent.tag}
+          </Text>
+          <Text className="text-4xl font-black text-[#0F172A] tracking-tighter">
+            {headerContent.title}
+          </Text>
+          <Text className="text-[#64748B] text-sm mt-2 font-medium tracking-wide">
+            {headerContent.subtitle}
+          </Text>
+        </View>
+
         {step === 1 && (
-          <>
-            <View className="mb-5">
-              <Text className="text-gray-700 font-semibold mb-2">
-                Email Address
-              </Text>
-              <TextInput
-                value={email}
-                onChangeText={text => setEmail(text)}
-                placeholder="Enter your email"
-                placeholderTextColor="#9ca3af"
-                className="bg-gray-50 px-4 h-12 rounded-xl border border-gray-200 text-gray-900"
-                keyboardType="email-address"
-                autoCapitalize="none"
-              />
-            </View>
-
-            <TouchableOpacity
-              onPress={handleSendOTP}
-              disabled={isSendingOTP}
-              className={`bg-accent-blue rounded-xl h-12 items-center justify-center mb-6 ${
-                isSendingOTP ? 'bg-blue-900' : 'bg-accent-blue'
-              }`}
-              activeOpacity={0.8}
-            >
-              <Text className="text-white font-semibold text-base">
-                {isSendingOTP ? 'Sending...' : 'Send Verification Code'}
-              </Text>
-            </TouchableOpacity>
-          </>
-        )}
-
-        {/* Step 2: OTP Input */}
-        {step === 2 && (
-          <>
-            <View className="bg-gray-50 rounded-xl p-4 mb-6">
-              <Text className="font-semibold text-gray-900 mb-2 text-center">
-                📧 Code Sent
-              </Text>
-              <Text className="text-gray-600 text-center text-sm">
-                Check {email} for your verification code
-              </Text>
-            </View>
-
+          <View className="bg-white/60 p-6 rounded-[32px] border border-white shadow-sm mb-6">
             <View className="mb-6">
-              <Text className="text-gray-700 font-semibold mb-2">
-                Verification Code
+              <Text className="text-[#94A3B8] text-[10px] font-black uppercase tracking-widest mb-2 ml-1">
+                Network Email
               </Text>
-              <View className="bg-gray-50 px-4 h-16 rounded-xl border-2 border-accent-blue items-center justify-center">
+              <View className="flex-row items-center bg-white rounded-2xl px-4 shadow-sm border border-[#E2E8F0]">
+                <Mail size={18} color="#64748B" />
                 <TextInput
-                  value={otp}
-                  onChangeText={text => setOtp(text)}
-                  placeholder="• • • • • •"
-                  placeholderTextColor="#9ca3af"
-                  keyboardType="number-pad"
-                  maxLength={6}
-                  className="w-full text-center font-bold text-accent-blue text-2xl tracking-[8px]"
+                  value={email}
+                  onChangeText={setEmail}
+                  placeholder="athlete@domain.com"
+                  placeholderTextColor="#CBD5E1"
+                  className="flex-1 text-[#0F172A] font-bold text-base ml-3 py-4"
+                  keyboardType="email-address"
+                  autoCapitalize="none"
                 />
               </View>
             </View>
+            <TouchableOpacity
+              onPress={handleSendOTP}
+              disabled={isSendingOTP}
+              className="bg-[#0066FF] py-5 rounded-[24px] items-center shadow-lg shadow-blue-500/30"
+            >
+              {isSendingOTP ? (
+                <ActivityIndicator color="white" />
+              ) : (
+                <Text className="text-white font-black text-lg tracking-wide">
+                  Transmit Code
+                </Text>
+              )}
+            </TouchableOpacity>
+          </View>
+        )}
 
+        {step === 2 && (
+          <View className="bg-white/60 p-6 rounded-[32px] border border-white shadow-sm mb-6">
+            <View className="mb-8">
+              <Text className="text-[#94A3B8] text-[10px] font-black uppercase tracking-widest mb-4 text-center">
+                Verification Key
+              </Text>
+              <View className="bg-white h-20 rounded-2xl shadow-sm border-2 border-[#0066FF] items-center justify-center">
+                <TextInput
+                  value={otp}
+                  onChangeText={setOtp}
+                  placeholder="000000"
+                  placeholderTextColor="#E2E8F0"
+                  keyboardType="number-pad"
+                  maxLength={6}
+                  className="w-full text-center font-black text-[#0066FF] text-4xl tracking-[12px]"
+                />
+              </View>
+            </View>
             <TouchableOpacity
               onPress={handleVerifyOTP}
               disabled={isVerifyingOTP}
-              className={`bg-accent-blue rounded-xl h-12 items-center justify-center mb-6 ${
-                isVerifyingOTP ? 'bg-blue-900' : 'bg-accent-blue'
-              }`}
-              activeOpacity={0.8}
+              className="bg-[#0066FF] py-5 rounded-[24px] items-center shadow-lg shadow-blue-500/30 mb-6"
             >
-              <Text className="text-white font-semibold text-base">
-                {isVerifyingOTP ? 'Verifying...' : 'Verify Code'}
-              </Text>
+              {isVerifyingOTP ? (
+                <ActivityIndicator color="white" />
+              ) : (
+                <Text className="text-white font-black text-lg tracking-wide">
+                  Verify Session
+                </Text>
+              )}
             </TouchableOpacity>
-
-            <View className="items-center mb-6">
+            <View className="items-center">
               {!canResend ? (
-                <View className="bg-gray-100 px-6 py-3 rounded-xl">
-                  <Text className="text-gray-600">
-                    Resend code in{' '}
-                    <Text className="text-accent-blue font-semibold">
-                      {formatTime(timer)}
-                    </Text>
+                <View className="bg-[#F1F5F9] px-4 py-2 rounded-full">
+                  <Text className="text-[#64748B] text-[11px] font-bold">
+                    Resend available in{' '}
+                    <Text className="text-[#0066FF]">{formatTime(timer)}</Text>
                   </Text>
                 </View>
               ) : (
                 <TouchableOpacity
                   onPress={handleResendOTP}
-                  disabled={isSendingOTP}
-                  className="bg-gray-50 px-6 py-3 rounded-xl border border-gray-200"
-                  activeOpacity={0.8}
+                  className="flex-row items-center"
                 >
-                  <Text className="text-accent-blue font-semibold">
-                    {isSendingOTP ? 'Sending...' : '🔄 Resend Code'}
+                  <RefreshCw size={14} color="#0066FF" />
+                  <Text className="text-[#0066FF] font-black text-[11px] uppercase tracking-widest ml-2">
+                    Request New Code
                   </Text>
                 </TouchableOpacity>
               )}
             </View>
-          </>
+          </View>
         )}
 
-        {/* Step 3: New Password Input */}
         {step === 3 && (
-          <>
+          <View className="bg-white/60 p-6 rounded-[32px] border border-white shadow-sm mb-6">
             <View className="mb-5">
-              <Text className="text-gray-700 font-semibold mb-2">
-                New Password
+              <Text className="text-[#94A3B8] text-[10px] font-black uppercase tracking-widest mb-2 ml-1">
+                New Security Key
               </Text>
-              <View className="flex-row items-center bg-gray-50 px-4 h-12 rounded-xl border border-gray-200">
+              <View className="flex-row items-center bg-white rounded-2xl px-4 shadow-sm border border-[#E2E8F0]">
+                <Lock size={18} color="#64748B" />
                 <TextInput
                   secureTextEntry={!showPassword}
                   value={newPassword}
-                  onChangeText={text => setNewPassword(text)}
-                  placeholder="Enter new password"
-                  placeholderTextColor="#9ca3af"
-                  className="flex-1 text-gray-900"
+                  onChangeText={setNewPassword}
+                  placeholder="Min. 6 characters"
+                  className="flex-1 text-[#0F172A] font-bold text-base ml-3 py-4"
                 />
                 <TouchableOpacity
                   onPress={() => setShowPassword(!showPassword)}
                 >
                   {showPassword ? (
-                    <Eye color="#6b7280" size={20} />
+                    <Eye size={20} color="#0066FF" />
                   ) : (
-                    <EyeClosed color="#6b7280" size={20} />
+                    <EyeOff size={20} color="#94A3B8" />
                   )}
                 </TouchableOpacity>
               </View>
             </View>
-
             <View className="mb-6">
-              <Text className="text-gray-700 font-semibold mb-2">
-                Confirm Password
+              <Text className="text-[#94A3B8] text-[10px] font-black uppercase tracking-widest mb-2 ml-1">
+                Confirm Security Key
               </Text>
-              <View className="flex-row items-center bg-gray-50 px-4 h-12 rounded-xl border border-gray-200">
+              <View className="flex-row items-center bg-white rounded-2xl px-4 shadow-sm border border-[#E2E8F0]">
+                <Lock size={18} color="#64748B" />
                 <TextInput
                   secureTextEntry={!showConfirmPassword}
                   value={confirmPassword}
-                  onChangeText={text => setConfirmPassword(text)}
-                  placeholder="Confirm new password"
-                  placeholderTextColor="#9ca3af"
-                  className="flex-1 text-gray-900"
+                  onChangeText={setConfirmPassword}
+                  placeholder="Repeat new password"
+                  className="flex-1 text-[#0F172A] font-bold text-base ml-3 py-4"
                 />
                 <TouchableOpacity
                   onPress={() => setShowConfirmPassword(!showConfirmPassword)}
                 >
                   {showConfirmPassword ? (
-                    <Eye color="#6b7280" size={20} />
+                    <Eye size={20} color="#0066FF" />
                   ) : (
-                    <EyeClosed color="#6b7280" size={20} />
+                    <EyeOff size={20} color="#94A3B8" />
                   )}
                 </TouchableOpacity>
               </View>
             </View>
-
-            <View className="bg-gray-50 rounded-xl p-3 mb-6">
-              <Text className="text-gray-600 text-sm text-center">
-                🔒 Password must be at least 6 characters
-              </Text>
-            </View>
-
             <TouchableOpacity
               onPress={handleResetPassword}
               disabled={isResettingPassword}
-              className={`bg-accent-blue rounded-xl h-12 items-center justify-center mb-6 ${
-                isResettingPassword ? 'bg-blue-900' : 'bg-accent-blue'
-              }`}
-              activeOpacity={0.8}
+              className="bg-[#0066FF] py-5 rounded-[24px] items-center shadow-lg shadow-blue-500/30"
             >
-              <Text className="text-white font-semibold text-base">
-                {isResettingPassword ? 'Resetting...' : 'Reset Password'}
-              </Text>
+              {isResettingPassword ? (
+                <ActivityIndicator color="white" />
+              ) : (
+                <Text className="text-white font-black text-lg tracking-wide">
+                  Finalize Reset
+                </Text>
+              )}
             </TouchableOpacity>
-          </>
+          </View>
         )}
 
-        <View className="flex-row justify-center mb-8">
-          <Text className="text-gray-600">Remember your password? </Text>
+        <View className="flex-row justify-center items-center mb-10">
+          <Text className="text-[#64748B] text-sm font-medium">
+            Remembered?{' '}
+          </Text>
           <TouchableOpacity onPress={() => navigation.navigate('SignIn')}>
-            <Text className="text-accent-blue font-semibold">Sign In</Text>
+            <Text className="text-[#0066FF] font-black text-sm">
+              Return to Login
+            </Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 };
 

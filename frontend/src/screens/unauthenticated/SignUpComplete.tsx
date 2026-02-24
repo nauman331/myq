@@ -81,7 +81,11 @@ const SignUpComplete: React.FC<{ navigation: any; route: any }> = ({
           {coachImage ? (
             <View className="rounded-full h-20 w-20 items-center justify-center mb-6 overflow-hidden bg-accent-blue">
               <Image
-                source={typeof coachImage === 'string' ? { uri: coachImage } : coachImage}
+                source={
+                  typeof coachImage === 'string'
+                    ? { uri: coachImage }
+                    : coachImage
+                }
                 className="h-20 w-20"
                 style={{ resizeMode: 'cover' }}
               />
