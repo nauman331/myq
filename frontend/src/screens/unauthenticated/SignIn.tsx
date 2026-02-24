@@ -1,14 +1,15 @@
+import React, { useState } from 'react';
 import {
   View,
   Text,
   TouchableOpacity,
   TextInput,
   ScrollView,
-  Image,
   StatusBar,
+  SafeAreaView,
+  ActivityIndicator,
 } from 'react-native';
-import React, { useState } from 'react';
-import { ArrowLeft, Mail, Lock, Eye, EyeClosed } from 'lucide-react-native';
+import { ChevronLeft, Mail, Lock, Eye, EyeOff } from 'lucide-react-native'; // Changed EyeClosed to EyeOff
 import { useDispatch } from 'react-redux';
 import { login } from '../../store/slices/authSlice';
 import { useSubmit } from '../../apiHooks/useSubmit';
@@ -28,8 +29,8 @@ const SignIn: React.FC<{ navigation: any }> = ({ navigation }) => {
     if (!email || !password) {
       Toast.show({
         type: ALERT_TYPE.DANGER,
-        title: 'Error',
-        textBody: 'Please fill in all fields',
+        title: 'Input Missing',
+        textBody: 'Please fill in your credentials to initialize login.',
       });
       return;
     }
@@ -38,110 +39,145 @@ const SignIn: React.FC<{ navigation: any }> = ({ navigation }) => {
       dispatch(login(response.token));
       Toast.show({
         type: ALERT_TYPE.SUCCESS,
-        title: 'Success',
-        textBody: 'Logged in successfully',
+        title: 'Auth Verified',
+        textBody: 'Welcome back to the Neural Network.',
       });
     } catch (error: any) {
       Toast.show({
         type: ALERT_TYPE.DANGER,
-        title: 'Error',
-        textBody: error.message || 'Login failed',
+        title: 'Auth Error',
+        textBody: error.message || 'Verification failed.',
       });
     }
   };
 
   return (
-    <View className="flex-1 bg-white">
+    <SafeAreaView className="flex-1 bg-[#F4F7FB]">
       <StatusBar barStyle="dark-content" />
 
-      {/* Header with Back Button */}
-      <View className="flex-row items-center px-5 pt-14 pb-4">
+      {/* Background Decor */}
+      <View className="absolute -top-20 -right-20 w-64 h-64 bg-[#0066FF]/5 rounded-full blur-3xl" />
+
+      {/* Header */}
+      <View className="flex-row items-center px-6 py-4">
         <TouchableOpacity
           onPress={() => navigation.goBack()}
-          className="flex-row items-center"
+          activeOpacity={0.7}
+          className="bg-white p-2.5 rounded-full shadow-sm border border-[#E2E8F0]"
         >
-          <ArrowLeft color="#1E40AF" size={24} />
-          <Text className="text-accent-blue font-semibold text-base ml-2">
-            Back
-          </Text>
+          <ChevronLeft size={20} color="#0F172A" />
         </TouchableOpacity>
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false} className="flex-1 px-5">
-        {/* Title */}
-        <Text className="text-3xl font-bold text-gray-900 mb-2">
-          Welcome Back
-        </Text>
-        <Text className="text-gray-600 mb-8">
-          Log in to continue your golf journey
-        </Text>
-        {/* Email */}
-        <View className="mb-5">
-          <Text className="text-gray-700 font-semibold mb-2">Email</Text>
-          <TextInput
-            value={email}
-            onChangeText={text => setEmail(text)}
-            placeholder="Enter your email"
-            placeholderTextColor="#9ca3af"
-            className="bg-gray-50 px-4 h-12 rounded-xl border border-gray-200 text-gray-900"
-            keyboardType="email-address"
-          />
-        </View>
-
-        {/* Password */}
-        <View className="mb-6">
-          <Text className="text-gray-700 font-semibold mb-2">Password</Text>
-          <View className="flex-row items-center bg-gray-50 px-4 h-12 rounded-xl border border-gray-200">
-            <TextInput
-              secureTextEntry={!showPassword}
-              value={password}
-              onChangeText={text => setPassword(text)}
-              placeholder="Enter your password"
-              placeholderTextColor="#9ca3af"
-              className="flex-1 text-gray-900"
-            />
-            <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
-              {showPassword ? (
-                <Eye color="#6b7280" size={20} />
-              ) : (
-                <EyeClosed color="#6b7280" size={20} />
-              )}
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        <TouchableOpacity
-          onPress={() => navigation.navigate('ForgotPassword')}
-          className="self-end mb-6"
-        >
-          <Text className="text-accent-blue font-semibold">
-            Forgot Password?
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        className="flex-1 px-8 pt-4"
+        contentContainerStyle={{ paddingBottom: 40 }}
+      >
+        {/* Title Section */}
+        <View className="mb-10">
+          <Text className="text-[10px] font-black text-[#0066FF] uppercase tracking-[4px] mb-2">
+            Identity Verification
           </Text>
-        </TouchableOpacity>
+          <Text className="text-4xl font-black text-[#0F172A] tracking-tighter">
+            Welcome <Text className="text-[#0066FF]">Back.</Text>
+          </Text>
+          <Text className="text-[#64748B] text-sm mt-2 font-medium tracking-wide">
+            Log in to access your swing telemetrics.
+          </Text>
+        </View>
 
-        {/* Login Button */}
+        {/* Input Fields Container */}
+        <View className="bg-white/60 p-6 rounded-[32px] border border-white shadow-sm mb-6">
+          {/* Email Field */}
+          <View className="mb-5">
+            <Text className="text-[#94A3B8] text-[10px] font-black uppercase tracking-widest mb-2 ml-1">
+              Network Email
+            </Text>
+            <View className="flex-row items-center bg-white rounded-2xl px-4 shadow-sm border border-[#E2E8F0] focus:border-[#0066FF]">
+              <Mail size={18} color="#64748B" />
+              <TextInput
+                value={email}
+                onChangeText={setEmail}
+                placeholder="athlete@domain.com"
+                placeholderTextColor="#CBD5E1"
+                className="flex-1 text-[#0F172A] font-bold text-base ml-3 py-4"
+                keyboardType="email-address"
+                autoCapitalize="none"
+              />
+            </View>
+          </View>
+
+          {/* Password Field */}
+          <View className="mb-4">
+            <Text className="text-[#94A3B8] text-[10px] font-black uppercase tracking-widest mb-2 ml-1">
+              Security Key
+            </Text>
+            <View className="flex-row items-center bg-white rounded-2xl px-4 shadow-sm border border-[#E2E8F0]">
+              <Lock size={18} color="#64748B" />
+              <TextInput
+                secureTextEntry={!showPassword}
+                value={password}
+                onChangeText={setPassword}
+                placeholder="••••••••"
+                placeholderTextColor="#CBD5E1"
+                className="flex-1 text-[#0F172A] font-bold text-base ml-3 py-4"
+                autoCapitalize="none"
+              />
+              <TouchableOpacity
+                onPress={() => setShowPassword(!showPassword)}
+                className="p-2"
+              >
+                {showPassword ? (
+                  <Eye size={20} color="#0066FF" />
+                ) : (
+                  <EyeOff size={20} color="#94A3B8" />
+                )}
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          <TouchableOpacity
+            onPress={() => navigation.navigate('ForgotPassword')}
+            className="self-end py-2"
+          >
+            <Text className="text-[#0066FF] font-black text-[11px] uppercase tracking-wider">
+              Recover Access?
+            </Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* Action Button */}
         <TouchableOpacity
           onPress={Login}
           disabled={isPending}
-          className={`bg-accent-blue rounded-xl h-12 items-center justify-center mb-6 ${
-            isPending ? 'bg-blue-900' : 'bg-accent-blue'
+          activeOpacity={0.9}
+          className={`w-full py-5 rounded-[24px] items-center shadow-lg mb-8 ${
+            isPending ? 'bg-[#0066FF]/70' : 'bg-[#0066FF] shadow-blue-500/40'
           }`}
-          activeOpacity={0.8}
         >
-          <Text className="text-white font-semibold text-base">
-            {isPending ? 'Logging in...' : 'Log In'}
-          </Text>
+          {isPending ? (
+            <ActivityIndicator color="white" />
+          ) : (
+            <Text className="text-white text-lg font-black tracking-wide">
+              Initialize Session
+            </Text>
+          )}
         </TouchableOpacity>
 
-        {/* Sign Up Link */}
-        <View className="flex-row justify-center mb-8">
-          <Text className="text-gray-600">Don't have an account? </Text>
+        {/* Footer Link */}
+        <View className="flex-row justify-center items-center">
+          <Text className="text-[#64748B] text-sm font-medium">
+            New Athlete?{' '}
+          </Text>
           <TouchableOpacity onPress={() => navigation.navigate('SignUp')}>
-            <Text className="text-accent-blue font-semibold">Sign Up</Text>
+            <Text className="text-[#0066FF] font-black text-sm">
+              Initialize Profile
+            </Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 };
 

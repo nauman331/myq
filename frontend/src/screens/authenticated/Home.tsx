@@ -26,8 +26,8 @@ const Home: React.FC = ({ navigation }: any) => {
         showsVerticalScrollIndicator={false}
       >
         {/* Logo & Welcome Section */}
-        <View className="items-center my-8">
-          <Text className="text-sm text-[#64748B] uppercase tracking-wide mb-2">
+        <View className="items-center mb-8">
+          <Text className="text-sm text-[#64748B] font-bold uppercase tracking-wide mt-8 mb-4">
             Welcome Back,
           </Text>
           <Text className="text-3xl font-black text-[#0F172A] tracking-tight text-center">
