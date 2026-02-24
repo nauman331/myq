@@ -1,12 +1,28 @@
 import React, { useEffect } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, Image } from 'react-native';
 import {
-  User,
+  View,
+  Text,
+  TouchableOpacity,
+  ScrollView,
+  Image,
+  SafeAreaView,
+  StatusBar,
+} from 'react-native';
+import {
   Mail,
-  Award,
   LogOut,
   Settings,
-  ArrowLeft,
+  ChevronLeft,
+  ShieldCheck,
+  Fingerprint,
+  Activity,
+  Trophy,
+  Target,
+  Globe,
+  Calendar,
+  Clock,
+  User,
+  Dna,
 } from 'lucide-react-native';
 
 import { useDispatch, useSelector } from 'react-redux';
@@ -14,23 +30,9 @@ import { logout } from '../../store/slices/authSlice';
 import { RootState } from '../../store/store';
 import defaultprofilepic from '../../assets/profile.jpeg';
 import { UserData } from '../../types/profile-types';
-import { useNavigation } from '@react-navigation/native';
-import type { StackNavigationProp } from '@react-navigation/stack';
 
-const Profile = () => {
+const Profile = ({ navigation }: any) => {
   const dispatch = useDispatch();
-
-  type AuthStackParamList = {
-    Home: undefined;
-    Activity: undefined;
-    Camera: undefined;
-    Profile: undefined;
-    UpdateProfile: undefined;
-    Result: undefined;
-    SpeakScreen: undefined;
-  };
-
-  const navigation = useNavigation<StackNavigationProp<AuthStackParamList>>();
 
   const { userdata } = useSelector((state: RootState) => state.auth) as {
     userdata: UserData;
@@ -44,125 +46,177 @@ const Profile = () => {
 
   const handleLogout = () => dispatch(logout());
   const handleUpdateProfile = () => navigation.navigate('UpdateProfile');
-
   const profileData = [
-    { label: 'User ID', value: userdata?.id },
-    { label: 'Username', value: userdata?.username },
-    { label: 'Email', value: userdata?.email },
-    { label: 'Selected Coach', value: userdata?.selectedCoach },
+    { label: 'User ID', value: userdata?.id, icon: Fingerprint },
     {
-      label: 'Joined On',
-      value: userdata?.createdAt
-        ? new Date(userdata.createdAt).toLocaleString()
-        : null,
+      label: 'Coaching Profile',
+      value: userdata?.profile?.coachingProfile,
+      icon: Activity,
     },
-    { label: 'Country', value: userdata?.profile?.country },
-    { label: 'Age Range', value: userdata?.profile?.ageRange },
-    { label: 'Coaching Profile', value: userdata?.profile?.coachingProfile },
-    { label: 'Skill Tier', value: userdata?.profile?.skillTier },
-    { label: 'Handicap Index', value: userdata?.profile?.handicapIndex },
-    { label: 'Has Handicap', value: userdata?.profile?.hasHandicap },
+    { label: 'Skill Tier', value: userdata?.profile?.skillTier, icon: Trophy },
+    {
+      label: 'Handicap Index',
+      value: userdata?.profile?.handicapIndex,
+      icon: Target,
+    },
+    { label: 'Country', value: userdata?.profile?.country, icon: Globe },
+    { label: 'Age Range', value: userdata?.profile?.ageRange, icon: Calendar },
+    {
+      label: 'Joined Network',
+      value: userdata?.createdAt
+        ? new Date(userdata.createdAt).toLocaleDateString()
+        : null,
+      icon: Clock,
+    },
+    { label: 'Selected Coach', value: userdata?.selectedCoach, icon: User },
     {
       label: 'Physical Comfort',
       value: userdata?.profile?.physicalComfort?.length
         ? userdata.profile.physicalComfort.join(', ')
         : null,
       fullWidth: true,
+      icon: Dna,
     },
   ];
 
   return (
-    <View className="flex-1 bg-slate-100">
-      {/* Header */}
-      <View className="bg-slate-900 pt-16 pb-8 px-6 rounded-b-[30px]">
-        {/* Back Arrow */}
+    <SafeAreaView className="flex-1 bg-[#F4F7FB]">
+      <StatusBar barStyle="dark-content" backgroundColor="#F4F7FB" />
+
+      {/* Sleek Top Navigation */}
+      <View className="flex-row items-center justify-between px-6 py-4">
         <TouchableOpacity
-          className="absolute left-4 top-16 z-10 p-2"
+          activeOpacity={0.8}
           onPress={() => navigation.goBack()}
-          activeOpacity={0.7}
+          className="bg-white p-2.5 rounded-full shadow-sm border border-[#E2E8F0]"
         >
-          <ArrowLeft size={24} color="white" />
+          <ChevronLeft size={20} color="#0F172A" />
         </TouchableOpacity>
-        <View className="items-center">
-          <View className="relative">
-            <Image
-              source={defaultprofilepic}
-              className="h-24 w-24 rounded-full border-4 border-white"
-              resizeMode="cover"
-            />
-          </View>
-
-          <Text className="text-white text-2xl font-bold mt-4">
-            {userdata?.username}
-          </Text>
-
-          <View className="flex-row items-center mt-2">
-            <Mail size={14} color="#cbd5e1" />
-            <Text className="text-slate-300 ml-2 text-sm">
-              {userdata?.email}
-            </Text>
-          </View>
-        </View>
+        <Text className="text-sm font-black text-[#0F172A] tracking-[2px] uppercase">
+          Player Profile
+        </Text>
+        <View className="w-10" />
       </View>
 
-      {/* Content */}
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: 140 }}
-        className="px-5 pt-6"
+        className="px-6 pt-2"
       >
+        {/* Main Identity Card */}
+        <View className="bg-white rounded-[32px] p-6 shadow-[0_8px_30px_rgba(15,23,42,0.04)] border border-[#F1F5F9] items-center mb-8 relative overflow-hidden">
+          <View className="absolute top-0 left-0 right-0 h-24 bg-gradient-to-b from-[#0066FF]/10 to-transparent" />
+
+          <View className="relative mt-2 mb-4">
+            <View className="bg-white p-1 rounded-full shadow-sm border border-[#E2E8F0]">
+              <Image
+                source={defaultprofilepic}
+                className="h-24 w-24 rounded-full"
+                resizeMode="cover"
+              />
+            </View>
+            {/* Added back the Active Dot indicator for consistency */}
+            <View className="absolute bottom-1 right-1 h-5 w-5 bg-[#0066FF] rounded-full border-[3px] border-white shadow-sm" />
+          </View>
+
+          <Text className="text-2xl font-black text-[#0F172A] tracking-tight mb-1">
+            {userdata?.username || 'Unknown Athlete'}
+          </Text>
+
+          <View className="flex-row items-center bg-[#F1F5F9] px-3 py-1.5 rounded-full mb-4">
+            <Mail size={12} color="#64748B" />
+            <Text className="text-[#64748B] text-xs font-bold ml-2">
+              {userdata?.email || 'No email provided'}
+            </Text>
+          </View>
+
+          <View className="flex-row items-center bg-[#0066FF]/5 px-3 py-1 rounded-full border border-[#0066FF]/10">
+            <ShieldCheck size={14} color="#0066FF" />
+            <Text className="text-[#0066FF] text-[10px] font-black uppercase tracking-widest ml-1.5">
+              Verified User
+            </Text>
+          </View>
+        </View>
+
         {/* Section Title */}
-        <Text className="text-slate-800 text-lg font-bold mb-4">
-          Account Information
-        </Text>
+        <View className="flex-row items-center mb-5">
+          <View className="h-1.5 w-1.5 rounded-full bg-[#0066FF] mr-2" />
+          <Text className="text-[#0F172A] text-lg font-black tracking-wide">
+            Telemetrics & Data
+          </Text>
+        </View>
 
         {/* Grid Layout */}
         <View className="flex-row flex-wrap justify-between">
-          {profileData.map(item => (
-            <View
-              key={item.label}
-              className={`bg-white rounded-2xl p-4 mb-4 shadow-sm border border-slate-200 ${
-                item.fullWidth ? 'w-full' : 'w-[48%]'
-              }`}
-            >
-              <Text className="text-slate-500 text-xs font-semibold mb-1">
-                {item.label}
-              </Text>
-              <Text
-                className="text-slate-900 font-semibold text-base"
-                selectable
+          {profileData.map((item, index) => {
+            const hasData =
+              item.value !== undefined &&
+              item.value !== null &&
+              item.value !== '';
+            const IconComponent = item.icon;
+
+            return (
+              <View
+                key={item.label || index}
+                className={`bg-white rounded-2xl p-4 mb-4 shadow-sm border border-[#F1F5F9] overflow-hidden ${
+                  item.fullWidth ? 'w-full' : 'w-[48%]'
+                }`}
               >
-                {item.value !== undefined &&
-                item.value !== null &&
-                item.value !== ''
-                  ? String(item.value)
-                  : 'Not Provided'}
-              </Text>
-            </View>
-          ))}
+                {/* Subtle left border accent for visual interest */}
+                <View
+                  className={`absolute left-0 top-4 bottom-4 w-[3px] rounded-r-full ${hasData ? 'bg-[#0066FF]/80' : 'bg-[#E2E8F0]'}`}
+                />
+
+                <View className="flex-row items-center mb-2 pl-2">
+                  <IconComponent
+                    size={12}
+                    color={hasData ? '#0066FF' : '#94A3B8'}
+                  />
+                  <Text className="text-[#94A3B8] text-[10px] font-black uppercase tracking-widest ml-1.5">
+                    {item.label}
+                  </Text>
+                </View>
+
+                <Text
+                  className={`font-bold text-base pl-2 ${
+                    hasData
+                      ? 'text-[#0F172A]'
+                      : 'text-[#94A3B8] italic opacity-70'
+                  }`}
+                  selectable
+                >
+                  {hasData ? String(item.value) : 'Uncalibrated'}
+                </Text>
+              </View>
+            );
+          })}
         </View>
       </ScrollView>
 
       {/* Sticky Bottom Actions */}
-      <View className="absolute bottom-6 left-5 right-5 flex-row items-center">
-        <TouchableOpacity
-          activeOpacity={0.8}
-          onPress={handleUpdateProfile}
-          className="flex-1 bg-blue-600 py-4 rounded-xl flex-row items-center justify-center mr-3 shadow-md"
-        >
-          <Settings size={18} color="white" />
-          <Text className="text-white font-semibold ml-2">Update Profile</Text>
-        </TouchableOpacity>
+      <View className="absolute bottom-0 left-0 right-0 px-6 py-6 bg-white/95 border-t border-[#F1F5F9] shadow-[0_-10px_40px_rgba(15,23,42,0.05)]">
+        <View className="flex-row items-center">
+          <TouchableOpacity
+            activeOpacity={0.9}
+            onPress={handleUpdateProfile}
+            className="flex-1 bg-[#0066FF] py-4 rounded-2xl flex-row items-center justify-center shadow-lg shadow-blue-500/20 mr-3"
+          >
+            <Settings size={18} color="white" />
+            <Text className="text-white font-black ml-2 tracking-wide">
+              Update Parameters
+            </Text>
+          </TouchableOpacity>
 
-        <TouchableOpacity
-          activeOpacity={0.8}
-          onPress={handleLogout}
-          className="bg-red-100 p-4 rounded-xl border border-red-200"
-        >
-          <LogOut size={18} color="#dc2626" />
-        </TouchableOpacity>
+          <TouchableOpacity
+            activeOpacity={0.8}
+            onPress={handleLogout}
+            className="bg-[#FEF2F2] w-[60px] h-[56px] items-center justify-center rounded-2xl border border-[#FECACA]"
+          >
+            <LogOut size={20} color="#EF4444" />
+          </TouchableOpacity>
+        </View>
       </View>
-    </View>
+    </SafeAreaView>
   );
 };
 
