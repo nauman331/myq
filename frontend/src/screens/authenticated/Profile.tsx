@@ -23,6 +23,7 @@ import {
   Clock,
   User,
   Dna,
+  Heart, // Added for the Command Center
 } from 'lucide-react-native';
 
 import { useDispatch, useSelector } from 'react-redux';
@@ -46,6 +47,7 @@ const Profile = ({ navigation }: any) => {
 
   const handleLogout = () => dispatch(logout());
   const handleUpdateProfile = () => navigation.navigate('UpdateProfile');
+
   const profileData = [
     { label: 'User ID', value: userdata?.id, icon: Fingerprint },
     {
@@ -115,7 +117,6 @@ const Profile = ({ navigation }: any) => {
                 resizeMode="cover"
               />
             </View>
-            {/* Added back the Active Dot indicator for consistency */}
             <View className="absolute bottom-1 right-1 h-5 w-5 bg-[#0066FF] rounded-full border-[3px] border-white shadow-sm" />
           </View>
 
@@ -162,7 +163,6 @@ const Profile = ({ navigation }: any) => {
                   item.fullWidth ? 'w-full' : 'w-[48%]'
                 }`}
               >
-                {/* Subtle left border accent for visual interest */}
                 <View
                   className={`absolute left-0 top-4 bottom-4 w-[3px] rounded-r-full ${hasData ? 'bg-[#0066FF]/80' : 'bg-[#E2E8F0]'}`}
                 />
@@ -191,6 +191,80 @@ const Profile = ({ navigation }: any) => {
             );
           })}
         </View>
+
+        {/* --- COMMAND CENTER (NEW) --- */}
+        <View className="flex-row items-center mt-6 mb-5">
+          <View className="h-1.5 w-1.5 rounded-full bg-[#0066FF] mr-2" />
+          <Text className="text-[#0F172A] text-lg font-black tracking-wide">
+            Command Center
+          </Text>
+        </View>
+
+        <View className="mb-8">
+          {/* History / Activity Link */}
+          <TouchableOpacity
+            activeOpacity={0.9}
+            onPress={() => navigation.navigate('Activity' as never)}
+            className="bg-white rounded-2xl p-4 shadow-sm border border-[#F1F5F9] flex-row items-center justify-between mb-3"
+          >
+            <View className="flex-row items-center">
+              <View className="bg-[#0066FF]/10 p-2.5 rounded-xl mr-4">
+                <Activity size={20} color="#0066FF" />
+              </View>
+              <Text className="text-[#0F172A] font-bold text-base">
+                Neural Log (History)
+              </Text>
+            </View>
+            <ChevronLeft
+              size={20}
+              color="#CBD5E1"
+              style={{ transform: [{ rotate: '180deg' }] }}
+            />
+          </TouchableOpacity>
+
+          {/* Recommendations Link */}
+          <TouchableOpacity
+            activeOpacity={0.9}
+            onPress={() => navigation.navigate('Recommendations' as never)}
+            className="bg-white rounded-2xl p-4 shadow-sm border border-[#F1F5F9] flex-row items-center justify-between mb-3"
+          >
+            <View className="flex-row items-center">
+              <View className="bg-[#10B981]/10 p-2.5 rounded-xl mr-4">
+                <Target size={20} color="#10B981" />
+              </View>
+              <Text className="text-[#0F172A] font-bold text-base">
+                AI Prescriptions
+              </Text>
+            </View>
+            <ChevronLeft
+              size={20}
+              color="#CBD5E1"
+              style={{ transform: [{ rotate: '180deg' }] }}
+            />
+          </TouchableOpacity>
+
+          {/* Favourite Videos Link */}
+          <TouchableOpacity
+            activeOpacity={0.9}
+            onPress={() => navigation.navigate('FavouriteVideos' as never)}
+            className="bg-white rounded-2xl p-4 shadow-sm border border-[#F1F5F9] flex-row items-center justify-between"
+          >
+            <View className="flex-row items-center">
+              <View className="bg-[#EF4444]/10 p-2.5 rounded-xl mr-4">
+                <Heart size={20} color="#EF4444" />
+              </View>
+              <Text className="text-[#0F172A] font-bold text-base">
+                Saved Media
+              </Text>
+            </View>
+            <ChevronLeft
+              size={20}
+              color="#CBD5E1"
+              style={{ transform: [{ rotate: '180deg' }] }}
+            />
+          </TouchableOpacity>
+        </View>
+        {/* --- END COMMAND CENTER --- */}
       </ScrollView>
 
       {/* Sticky Bottom Actions */}
