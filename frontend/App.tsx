@@ -13,6 +13,7 @@ import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { setuser, logout } from './src/store/slices/authSlice';
 import { apiURL } from './src/utils/exports';
+import { StripeProvider } from '@stripe/stripe-react-native';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -73,15 +74,20 @@ const AppContent: React.FC = () => {
 const App: React.FC = () => {
   return (
     <Provider store={store}>
-      <QueryClientProvider client={queryClient}>
-        <PersistGate loading={null} persistor={persistor}>
-          <GestureHandlerRootView style={{ flex: 1 }}>
-            <BottomSheetModalProvider>
-              <AppContent />
-            </BottomSheetModalProvider>
-          </GestureHandlerRootView>
-        </PersistGate>
-      </QueryClientProvider>
+      <StripeProvider
+        merchantIdentifier="merchant.identifier"
+        publishableKey="pk_test_51P8072K3X8f04792j3v5Q1J1J1J1J1J1J1J1J1J1J1J1J1J1J1J1J1J1J1J1"
+      >
+        <QueryClientProvider client={queryClient}>
+          <PersistGate loading={null} persistor={persistor}>
+            <GestureHandlerRootView style={{ flex: 1 }}>
+              <BottomSheetModalProvider>
+                <AppContent />
+              </BottomSheetModalProvider>
+            </GestureHandlerRootView>
+          </PersistGate>
+        </QueryClientProvider>
+      </StripeProvider>
     </Provider>
   );
 };

@@ -4,6 +4,9 @@ import { sendPasswordResetEmail } from "../utils/mailsender.ts";
 import { signToken } from "../utils/lib.ts";
 import bcrypt from "bcryptjs";
 import type { Request, Response } from "express";
+// import Stripe from "stripe";
+
+// const stripe = new Stripe(process.env.STRIPE_SECRET_KEY as string);
 
 const generateOTP = (): string => {
   return Math.floor(100000 + Math.random() * 900000).toString();
@@ -312,6 +315,56 @@ const resetPassword = async (req: Request, res: Response) => {
   }
 };
 
+// const stripePayment = async (req: Request, res: Response) => {
+//   try {
+//     const { amount, planId } = req.body;
+//     // 2. Fix the syntax error by passing no arguments, or a valid object if you need to add an email/name
+//     const customer = await stripe.customers.create();
+
+//     // Note: customerSessions require a recent version of the Stripe Node SDK. Ensure your package is up to date.
+//     const customerSession = await stripe.customerSessions.create({
+//       customer: customer.id,
+//       components: {
+//         mobile_payment_element: {
+//           enabled: true,
+//           features: {
+//             payment_method_save: "enabled",
+//             payment_method_redisplay: "enabled",
+//             payment_method_remove: "enabled",
+//           },
+//         },
+//       },
+//     });
+
+//     const paymentIntent = await stripe.paymentIntents.create({
+//       amount: amount, // Amount is in the smallest currency unit (e.g., cents: 1099 = 10.99 EUR)
+//       currency: "eur",
+//       customer: customer.id,
+//       payment_method_types: [
+//         "bancontact",
+//         "card",
+//         "ideal",
+//         "klarna",
+//         "sepa_debit",
+//       ],
+//     });
+
+//     // 3. Use environment variables for your publishable key
+//     return res.status(200).json({
+//       paymentIntent: paymentIntent.client_secret,
+//       customerSessionClientSecret: customerSession.client_secret,
+//       customer: customer.id,
+//       publishableKey: process.env.STRIPE_PUBLISHABLE_KEY,
+//     });
+//   } catch (error) {
+//     // 4. Add error handling so your server doesn't crash on a Stripe API failure
+//     console.error("Stripe payment error:", error);
+//     return res
+//       .status(500)
+//       .json({ message: "Failed to initialize Stripe payment flow" });
+//   }
+// };
+
 const doGoogleLogin = async (req: Request, res: Response) => {
   try {
     return res
@@ -333,4 +386,5 @@ export {
   resetPassword,
   doGoogleLogin,
   updateProfile,
+  // stripePayment,
 };

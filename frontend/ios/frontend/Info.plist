@@ -10,7 +10,12 @@
 <string>We need access to your microphone to enable voice recognition and coaching audio.</string>
 <key>NSSpeechRecognitionUsageDescription</key>
 <string>This app uses speech recognition to convert your speech to text.</string>
-
+<key>NSCameraUsageDescription</key>
+<string>Camera access for card scanning</string>
+<key>NSPhotoLibraryUsageDescription</key>
+<string>Photo library access for card scanning</string>
+<key>NSAppleMusicUsageDescription</key>
+<string>Apple Pay access</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>

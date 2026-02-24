@@ -6,6 +6,7 @@ import CameraScreen from '../screens/authenticated/CameraScreen';
 import ResultScreen from '../screens/authenticated/ResultScreen';
 import SpeakScreen from '../screens/authenticated/SpeakScreen';
 import UpdateProfile from '../screens/authenticated/UpdateProfile';
+import StripePayment from '../screens/authenticated/StripePayment';
 
 const Stack = createStackNavigator();
 
@@ -22,6 +23,7 @@ export default function AuthenticatedStack() {
       <Stack.Screen name="UpdateProfile" component={UpdateProfile} />
       <Stack.Screen name="Result" component={ResultScreen} />
       <Stack.Screen name="SpeakScreen" component={SpeakScreen} />
+      <Stack.Screen name="StripePayment" component={StripePayment} />
     </Stack.Navigator>
   );
 }

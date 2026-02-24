@@ -18,7 +18,8 @@ const Home: React.FC = ({ navigation }: any) => {
       />
       {/* golf image section */}
       <TouchableOpacity
-        onPress={() => navigation.navigate('SpeakScreen')}
+        // onPress={() => navigation.navigate('SpeakScreen')}
+        onPress={() => navigation.navigate('StripePayment')}
         className="h-56 w-full bg-accent-blue shadow-md rounded-lg mt-5 items-center border border-accent-blue"
       >
         <Image
