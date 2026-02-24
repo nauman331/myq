@@ -1,6 +1,22 @@
-import { View, Text, TouchableOpacity, StatusBar, Image } from 'react-native';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  StatusBar,
+  Image,
+  ScrollView,
+  SafeAreaView,
+  ActivityIndicator,
+} from 'react-native';
 import React from 'react';
-import { ArrowLeft } from 'lucide-react-native';
+import {
+  ChevronLeft,
+  ShieldCheck,
+  User,
+  Mail,
+  Award,
+  Globe,
+} from 'lucide-react-native';
 import { useSubmit } from '../../apiHooks/useSubmit';
 import { ALERT_TYPE, Toast } from 'react-native-alert-notification';
 
@@ -21,7 +37,6 @@ const SignUpComplete: React.FC<{ navigation: any; route: any }> = ({
         email: formData.email,
         password: formData.password,
         selectedCoach: formData.selectedCoach,
-        coachImage: formData.coachImage,
         profile: {
           hasHandicap: formData.hasHandicap,
           handicapIndex: formData.handicapIndex || null,
@@ -32,129 +47,174 @@ const SignUpComplete: React.FC<{ navigation: any; route: any }> = ({
           coachingProfile: formData.coachingProfile,
         },
       };
-
       await mutateAsync(registrationData);
 
       Toast.show({
         type: ALERT_TYPE.SUCCESS,
-        title: 'Success',
-        textBody: 'Account created successfully!',
+        title: 'Identity Secured',
+        textBody: 'Your athlete profile has been initialized.',
       });
 
       navigation.navigate('VerifyOTP', { email: registrationData.email });
     } catch (error: any) {
       Toast.show({
         type: ALERT_TYPE.DANGER,
-        title: 'Error',
-        textBody: error.message || 'Registration failed',
+        title: 'Sync Failed',
+        textBody: error.message || 'Registration sequence interrupted.',
       });
     }
   };
 
+  const SummaryRow = ({ label, value, icon: Icon }: any) => (
+    <View className="flex-row items-center justify-between py-3 border-b border-[#F1F5F9]">
+      <View className="flex-row items-center">
+        <Icon size={14} color="#94A3B8" />
+        <Text className="text-[#64748B] text-xs font-bold ml-2 uppercase tracking-widest">
+          {label}
+        </Text>
+      </View>
+      <Text className="text-[#0F172A] font-black text-sm">
+        {value || 'N/A'}
+      </Text>
+    </View>
+  );
+
   return (
-    <View className="flex-1 bg-white px-5">
+    <SafeAreaView className="flex-1 bg-[#F4F7FB]">
       <StatusBar barStyle="dark-content" />
-      <View className="flex-row items-center justify-between pt-14 pb-4">
+
+      {/* Header */}
+      <View className="flex-row items-center justify-between px-6 py-4">
         <TouchableOpacity
           onPress={() => navigation.goBack()}
-          className="flex-row items-center"
+          className="bg-white p-2.5 rounded-full shadow-sm border border-[#E2E8F0]"
         >
-          <ArrowLeft color="#1E40AF" size={24} />
-          <Text className="text-accent-blue font-semibold text-base ml-2">
-            Back
-          </Text>
+          <ChevronLeft size={20} color="#0F172A" />
         </TouchableOpacity>
-        <Text className="text-gray-700 font-semibold">Step 3 of 3</Text>
-      </View>
-
-      <View className="mb-6">
-        <View className="h-1 bg-gray-200 rounded-full">
-          <View
-            className="h-1 bg-accent-blue rounded-full"
-            style={{ width: '100%' }}
-          />
+        <View className="items-end">
+          <Text className="text-[10px] font-black text-[#0066FF] uppercase tracking-widest">
+            Phase 03 / 03
+          </Text>
+          <Text className="text-[9px] text-[#94A3B8] font-bold uppercase tracking-widest">
+            Final Sync
+          </Text>
         </View>
       </View>
 
-      <View className="flex-1 justify-center">
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        className="flex-1 px-8 pt-4"
+      >
+        {/* Verification Icon & Header */}
         <View className="items-center mb-8">
-          {coachImage ? (
-            <View className="rounded-full h-20 w-20 items-center justify-center mb-6 overflow-hidden bg-accent-blue">
-              <Image
-                source={
-                  typeof coachImage === 'string'
-                    ? { uri: coachImage }
-                    : coachImage
-                }
-                className="h-20 w-20"
-                style={{ resizeMode: 'cover' }}
-              />
+          <View className="bg-white p-2 rounded-full shadow-xl shadow-blue-500/10 border border-[#F1F5F9] mb-4">
+            <View className="bg-[#0066FF] w-20 h-20 rounded-full items-center justify-center">
+              <ShieldCheck size={40} color="white" strokeWidth={2.5} />
             </View>
-          ) : (
-            <View className="bg-accent-blue rounded-full h-20 w-20 items-center justify-center mb-6">
-              <Text className="text-white text-3xl">✓</Text>
-            </View>
-          )}
-          <Text className="text-3xl font-bold text-gray-900 mb-2 text-center">
-            Confirm Details!
+          </View>
+          <Text className="text-3xl font-black text-[#0F172A] tracking-tighter text-center">
+            Review <Text className="text-[#0066FF]">Telemetrics.</Text>
           </Text>
-          <Text className="text-gray-600 text-center">
-            Welcome {formData.firstName}! Here's your profile summary:
-          </Text>
-          {formData.selectedCoach && (
-            <Text className="text-gray-700 text-center mt-2">
-              Selected Coach:{' '}
-              {formData.selectedCoach === 'male'
-                ? 'Male Coach'
-                : 'Female Coach'}
-            </Text>
-          )}
-        </View>
-
-        <View className="bg-gray-50 rounded-xl p-4 mb-8">
-          <Text className="font-semibold text-gray-900 mb-3">
-            Profile Summary:
-          </Text>
-          <Text className="text-gray-600 mb-1">
-            Name: {formData.firstName} {formData.lastName}
-          </Text>
-          <Text className="text-gray-600 mb-1">Email: {formData.email}</Text>
-          <Text className="text-gray-600 mb-1">
-            Handicap: {formData.hasHandicap}
-          </Text>
-          {formData.hasHandicap === 'Yes' && (
-            <Text className="text-gray-600 mb-1">
-              Handicap Index: {formData.handicapIndex}
-            </Text>
-          )}
-          <Text className="text-gray-600 mb-1">
-            Country: {formData.country}
-          </Text>
-          <Text className="text-gray-600 mb-1">
-            Age Range: {formData.ageRange || 'N/A'}
-          </Text>
-          <Text className="text-gray-600 mb-1">
-            Physical Comforts: {formData.physicalComfort.join(', ') || 'N/A'}
-          </Text>
-          <Text className="text-gray-600 mb-1">
-            Skill Tier: {formData.skillTier}
-          </Text>
-          <Text className="text-gray-600 mb-1">
-            Coaching Profile: {formData.coachingProfile}
+          <Text className="text-[#64748B] text-sm font-medium mt-2 text-center px-4 leading-5">
+            Confirm your parameters below to finalize your AI coaching profile.
           </Text>
         </View>
 
+        {/* Identity Card */}
+        <View className="bg-white rounded-[32px] p-6 shadow-sm border border-[#F1F5F9] mb-6">
+          <Text className="text-[#94A3B8] text-[10px] font-black uppercase tracking-[3px] mb-4">
+            Athlete Identity
+          </Text>
+
+          <SummaryRow
+            label="Full Name"
+            value={`${formData.firstName} ${formData.lastName}`}
+            icon={User}
+          />
+          <SummaryRow
+            label="Network Email"
+            value={formData.email}
+            icon={Mail}
+          />
+          <SummaryRow
+            label="Skill Tier"
+            value={formData.skillTier}
+            icon={Award}
+          />
+          <SummaryRow label="Location" value={formData.country} icon={Globe} />
+
+          <View className="mt-4 flex-row items-center bg-[#F4F7FB] p-4 rounded-2xl border border-[#E2E8F0]">
+            <View className="bg-[#0066FF] h-10 w-10 rounded-full items-center justify-center overflow-hidden">
+              {coachImage ? (
+                <Image
+                  source={
+                    typeof coachImage === 'string'
+                      ? { uri: coachImage }
+                      : coachImage
+                  }
+                  className="h-10 w-10"
+                />
+              ) : (
+                <Text className="text-white font-black text-xs uppercase">
+                  {formData.selectedCoach[0]}
+                </Text>
+              )}
+            </View>
+            <View className="ml-3">
+              <Text className="text-[10px] font-black text-[#94A3B8] uppercase tracking-widest">
+                Selected Coach
+              </Text>
+              <Text className="text-[#0F172A] font-bold capitalize">
+                {formData.selectedCoach} Coach
+              </Text>
+            </View>
+          </View>
+        </View>
+
+        {/* Biometrics Summary */}
+        <View className="bg-white rounded-[32px] p-6 shadow-sm border border-[#F1F5F9] mb-10">
+          <Text className="text-[#94A3B8] text-[10px] font-black uppercase tracking-[3px] mb-4">
+            Biometrics
+          </Text>
+          <View className="flex-row flex-wrap gap-2">
+            {formData.physicalComfort.length > 0 ? (
+              formData.physicalComfort.map((comfort: string, index: number) => (
+                <View
+                  key={index}
+                  className="bg-[#F1F5F9] px-3 py-1.5 rounded-full border border-[#E2E8F0]"
+                >
+                  <Text className="text-[#475569] text-[10px] font-bold">
+                    {comfort}
+                  </Text>
+                </View>
+              ))
+            ) : (
+              <Text className="text-[#94A3B8] text-xs">
+                Standard physical baseline
+              </Text>
+            )}
+          </View>
+        </View>
+
+        {/* Finalize Button */}
         <TouchableOpacity
           onPress={Register}
           disabled={isPending}
-          className={`rounded-xl h-12 items-center justify-center mb-6 ${isPending ? 'bg-blue-900' : 'bg-accent-blue'}`}
+          activeOpacity={0.9}
+          className={`bg-[#0066FF] py-5 rounded-[24px] items-center shadow-lg mb-10 ${
+            isPending ? 'opacity-70 shadow-none' : 'shadow-blue-500/40'
+          }`}
         >
-          <Text className="text-white font-semibold text-base">
-            {isPending ? 'Creating Account...' : 'Create Account'}
-          </Text>
+          {isPending ? (
+            <ActivityIndicator color="white" />
+          ) : (
+            <Text className="text-white font-black text-lg tracking-wide uppercase">
+              Finalize Sync
+            </Text>
+          )}
         </TouchableOpacity>
-      </View>
-    </View>
+      </ScrollView>
+    </SafeAreaView>
   );
 };
 

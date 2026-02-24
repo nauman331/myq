@@ -1,3 +1,4 @@
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -5,9 +6,16 @@ import {
   TextInput,
   ScrollView,
   StatusBar,
+  SafeAreaView,
 } from 'react-native';
-import React, { useState } from 'react';
-import { ArrowLeft, Eye, EyeClosed } from 'lucide-react-native';
+import {
+  ChevronLeft,
+  User,
+  Mail,
+  Lock,
+  Eye,
+  EyeOff,
+} from 'lucide-react-native';
 import { ALERT_TYPE, Toast } from 'react-native-alert-notification';
 
 const SignUp: React.FC<{ navigation: any }> = ({ navigation }) => {
@@ -33,16 +41,16 @@ const SignUp: React.FC<{ navigation: any }> = ({ navigation }) => {
     ) {
       Toast.show({
         type: ALERT_TYPE.DANGER,
-        title: 'Error',
-        textBody: 'Please fill in all fields',
+        title: 'Input Required',
+        textBody: 'Please provide all athlete details to proceed.',
       });
       return;
     }
     if (formData.password.length < 8) {
       Toast.show({
         type: ALERT_TYPE.DANGER,
-        title: 'Error',
-        textBody: 'Password must be at least 8 characters',
+        title: 'Security Alert',
+        textBody: 'Security Key must be at least 8 characters.',
       });
       return;
     }
@@ -50,97 +58,149 @@ const SignUp: React.FC<{ navigation: any }> = ({ navigation }) => {
   };
 
   return (
-    <View className="flex-1 bg-white">
+    <SafeAreaView className="flex-1 bg-[#F4F7FB]">
       <StatusBar barStyle="dark-content" />
-      <View className="flex-row items-center justify-between px-5 pt-14 pb-4">
+
+      {/* Header */}
+      <View className="flex-row items-center justify-between px-6 py-4">
         <TouchableOpacity
           onPress={() => navigation.goBack()}
-          className="flex-row items-center"
+          className="bg-white p-2.5 rounded-full shadow-sm border border-[#E2E8F0]"
         >
-          <ArrowLeft color="#1E40AF" size={24} />
-          <Text className="text-accent-blue font-semibold text-base ml-2">
-            Back
-          </Text>
+          <ChevronLeft size={20} color="#0F172A" />
         </TouchableOpacity>
-        <Text className="text-gray-700 font-semibold">Step 1 of 3</Text>
+        <View className="items-end">
+          <Text className="text-[10px] font-black text-[#0066FF] uppercase tracking-widest">
+            Phase 01 / 03
+          </Text>
+          <Text className="text-[9px] text-[#94A3B8] font-bold uppercase tracking-widest">
+            Identity Sync
+          </Text>
+        </View>
       </View>
 
-      <View className="mx-5 mb-6">
-        <View className="h-1 bg-gray-200 rounded-full">
+      {/* Premium Progress Bar */}
+      <View className="px-6 mb-8">
+        <View className="h-1.5 bg-[#E2E8F0] rounded-full overflow-hidden">
           <View
-            className="h-1 bg-accent-blue rounded-full"
+            className="h-full bg-[#0066FF] rounded-full"
             style={{ width: '33.33%' }}
           />
         </View>
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false} className="flex-1 px-5">
-        <Text className="text-3xl font-bold text-gray-900 mb-8">
-          Create Account
+      <ScrollView showsVerticalScrollIndicator={false} className="flex-1 px-8">
+        <Text className="text-4xl font-black text-[#0F172A] tracking-tighter mb-2">
+          Create <Text className="text-[#0066FF]">Account.</Text>
+        </Text>
+        <Text className="text-[#64748B] text-sm font-medium mb-10 tracking-wide">
+          Initialize your athletic profile on the network.
         </Text>
 
-        {['firstName', 'lastName', 'email', 'password'].map((field, index) => (
-          <View className="mb-5" key={index}>
-            <Text className="text-gray-700 font-semibold mb-2">
-              {field === 'firstName'
-                ? 'First Name'
-                : field === 'lastName'
-                  ? 'Last Name'
-                  : field === 'email'
-                    ? 'Email'
-                    : 'Password'}
-            </Text>
-            {field === 'password' ? (
-              <View className="flex-row items-center bg-gray-50 px-4 h-12 rounded-xl border border-gray-200">
+        {/* Form Container */}
+        <View className="bg-white/60 p-6 rounded-[32px] border border-white shadow-sm mb-6">
+          {/* First & Last Name Row */}
+          <View className="flex-row justify-between mb-5">
+            <View className="w-[48%]">
+              <Text className="text-[#94A3B8] text-[10px] font-black uppercase tracking-widest mb-2 ml-1">
+                First Name
+              </Text>
+              <View className="bg-white rounded-2xl px-4 border border-[#E2E8F0]">
                 <TextInput
-                  secureTextEntry={!showPassword}
-                  value={formData.password}
-                  onChangeText={text => handleInputChange('password', text)}
-                  placeholder="At least 8 characters"
-                  placeholderTextColor="#9ca3af"
-                  className="flex-1 text-gray-900"
+                  value={formData.firstName}
+                  onChangeText={text => handleInputChange('firstName', text)}
+                  placeholder="John"
+                  placeholderTextColor="#CBD5E1"
+                  className="text-[#0F172A] font-bold py-3.5"
                 />
-                <TouchableOpacity
-                  onPress={() => setShowPassword(!showPassword)}
-                >
-                  {showPassword ? (
-                    <Eye color="#6b7280" size={20} />
-                  ) : (
-                    <EyeClosed color="#6b7280" size={20} />
-                  )}
-                </TouchableOpacity>
               </View>
-            ) : (
-              <TextInput
-                value={formData[field as keyof typeof formData]}
-                onChangeText={text =>
-                  handleInputChange(field as keyof typeof formData, text)
-                }
-                placeholder={`Enter your ${field}`}
-                placeholderTextColor="#9ca3af"
-                className="bg-gray-50 px-4 h-12 rounded-xl border border-gray-200 text-gray-900"
-                keyboardType={field === 'email' ? 'email-address' : 'default'}
-              />
-            )}
+            </View>
+            <View className="w-[48%]">
+              <Text className="text-[#94A3B8] text-[10px] font-black uppercase tracking-widest mb-2 ml-1">
+                Last Name
+              </Text>
+              <View className="bg-white rounded-2xl px-4 border border-[#E2E8F0]">
+                <TextInput
+                  value={formData.lastName}
+                  onChangeText={text => handleInputChange('lastName', text)}
+                  placeholder="Doe"
+                  placeholderTextColor="#CBD5E1"
+                  className="text-[#0F172A] font-bold py-3.5"
+                />
+              </View>
+            </View>
           </View>
-        ))}
 
+          {/* Email Field */}
+          <View className="mb-5">
+            <Text className="text-[#94A3B8] text-[10px] font-black uppercase tracking-widest mb-2 ml-1">
+              Network Email
+            </Text>
+            <View className="flex-row items-center bg-white rounded-2xl px-4 border border-[#E2E8F0]">
+              <Mail size={16} color="#64748B" />
+              <TextInput
+                value={formData.email}
+                onChangeText={text => handleInputChange('email', text)}
+                placeholder="athlete@domain.com"
+                placeholderTextColor="#CBD5E1"
+                className="flex-1 text-[#0F172A] font-bold ml-3 py-3.5"
+                keyboardType="email-address"
+                autoCapitalize="none"
+              />
+            </View>
+          </View>
+
+          {/* Password Field */}
+          <View className="mb-2">
+            <Text className="text-[#94A3B8] text-[10px] font-black uppercase tracking-widest mb-2 ml-1">
+              Security Key
+            </Text>
+            <View className="flex-row items-center bg-white rounded-2xl px-4 border border-[#E2E8F0]">
+              <Lock size={16} color="#64748B" />
+              <TextInput
+                secureTextEntry={!showPassword}
+                value={formData.password}
+                onChangeText={text => handleInputChange('password', text)}
+                placeholder="Min. 8 characters"
+                placeholderTextColor="#CBD5E1"
+                className="flex-1 text-[#0F172A] font-bold ml-3 py-3.5"
+                autoCapitalize="none"
+              />
+              <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
+                {showPassword ? (
+                  <Eye size={20} color="#0066FF" />
+                ) : (
+                  <EyeOff size={20} color="#94A3B8" />
+                )}
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+
+        {/* Action Button */}
         <TouchableOpacity
           onPress={handleNext}
-          className="bg-accent-blue rounded-xl h-12 items-center justify-center mb-6"
-          activeOpacity={0.8}
+          activeOpacity={0.9}
+          className="bg-[#0066FF] py-5 rounded-[24px] items-center shadow-lg shadow-blue-500/40 mb-8"
         >
-          <Text className="text-white font-semibold text-base">Next</Text>
+          <Text className="text-white font-black text-lg tracking-wide uppercase">
+            Initialize Profile
+          </Text>
         </TouchableOpacity>
 
-        <View className="flex-row justify-center mb-8">
-          <Text className="text-gray-600">Already have an account? </Text>
+        {/* Bottom Link */}
+        <View className="flex-row justify-center items-center mb-10">
+          <Text className="text-[#64748B] text-sm font-medium">
+            Already registered?{' '}
+          </Text>
           <TouchableOpacity onPress={() => navigation.navigate('SignIn')}>
-            <Text className="text-accent-blue font-semibold">Log In</Text>
+            <Text className="text-[#0066FF] font-black text-sm underline">
+              Log In
+            </Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 };
 
