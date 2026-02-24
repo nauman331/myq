@@ -230,15 +230,18 @@ const deleteMe = async (req: Request, res: Response) => {
 const updateProfile = async (req: Request, res: Response) => {
   try {
     const user = (req as any).user;
-    if (!user) {
+
+    if (!user || !user.id) {
       return res.status(401).json({ message: "Unauthorized" });
     }
 
-    const { username, profile, selectedCoach, profilePicture } =
-      req.body as Partial<IUser>;
+    // Extract fields from the request body
+    const { username, profile, selectedCoach, profilePicture } = req.body;
     const updates: any = {};
-    if (username) updates.username = username;
-    if (profile) updates.profile = JSON.stringify(profile);
+
+    // Use !== undefined to allow intentional empty strings or booleans
+    if (username !== undefined) updates.username = username;
+    if (profile !== undefined) updates.profile = JSON.stringify(profile);
     if (selectedCoach !== undefined) updates.selectedCoach = selectedCoach;
     if (profilePicture !== undefined) updates.profilePicture = profilePicture;
 
@@ -246,34 +249,61 @@ const updateProfile = async (req: Request, res: Response) => {
       return res.status(400).json({ message: "No fields to update" });
     }
 
-    // Build SET clause dynamically
+    // Build SET clause dynamically, wrapping keys in backticks to prevent MySQL keyword conflicts
     const setClause = Object.keys(updates)
-      .map((key) => `${key} = ?`)
+      .map((key) => `\`${key}\` = ?`)
       .join(", ");
+
     const values = Object.values(updates);
     values.push(user.id);
 
+    // Execute the update query
     await pool.query(`UPDATE users SET ${setClause} WHERE id = ?`, values);
 
-    // Fetch updated user
+    // Fetch the updated user record
     const [rows] = await pool.query("SELECT * FROM users WHERE id = ?", [
       user.id,
     ]);
+
     const updatedUser =
       Array.isArray(rows) && (rows as any[]).length > 0
         ? (rows as any[])[0]
         : null;
+
     if (!updatedUser) {
       return res.status(404).json({ message: "User not found after update" });
     }
 
+    // Safely parse the profile data to prevent the JSON.parse("[object Object]") error
+    let safeProfile = updatedUser.profile;
+
+    if (typeof updatedUser.profile === "string") {
+      try {
+        // Failsafe: if the corrupted string "[object Object]" was saved previously, reset it
+        if (updatedUser.profile === "[object Object]") {
+          safeProfile = {};
+        } else {
+          safeProfile = JSON.parse(updatedUser.profile);
+        }
+      } catch (e) {
+        console.error("Failed to parse profile string:", e);
+        safeProfile = {}; // Fallback to an empty object instead of crashing
+      }
+    }
+
     return res.status(200).json({
       message: "Profile updated successfully",
-      user: { ...updatedUser, profile: JSON.parse(updatedUser.profile) },
+      user: {
+        ...updatedUser,
+        profile: safeProfile,
+      },
     });
   } catch (error) {
     console.error("Update profile error:", error);
-    return res.status(500).json({ message: "Failed to update profile" });
+    return res.status(500).json({
+      message: "Failed to update profile",
+      error: error instanceof Error ? error.message : String(error),
+    });
   }
 };
 
