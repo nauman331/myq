@@ -21,8 +21,16 @@ export async function userMigration() {
   `);
 
   // Add column to existing tables that were created before this migration
-  await pool.query(`
-    ALTER TABLE users
-    ADD COLUMN IF NOT EXISTS heygenSessionCount INT DEFAULT 0
-  `);
+  // (ADD COLUMN IF NOT EXISTS is not supported in all MySQL versions)
+  const [cols] = await pool.query(
+    `SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
+     WHERE TABLE_SCHEMA = DATABASE()
+       AND TABLE_NAME = 'users'
+       AND COLUMN_NAME = 'heygenSessionCount'`,
+  );
+  if (Array.isArray(cols) && (cols as any[]).length === 0) {
+    await pool.query(
+      `ALTER TABLE users ADD COLUMN heygenSessionCount INT DEFAULT 0`,
+    );
+  }
 }
