@@ -212,26 +212,23 @@ export const createAvatarSession: any = createAsyncThunk<
 export const startAvatarSession = createAsyncThunk<
   void,
   { session_id: string; token: string | null }
->(
-  'heygen/startAvatarSession',
-  async ({ session_id, token }) => {
-    try {
-      await backendHeygenFetch('/sessions/start', token, {
-        method: 'POST',
-        body: JSON.stringify({
-          session_id,
-          avatar_id: avatarID,
-          script: {
-            type: 'text',
-            text: "Hello! Welcome to MyQ Golf Academy. I'm your AI golf coach, here to help you improve your game.",
-          },
-        }),
-      });
-    } catch (error) {
-      console.error('[heygenSlice] startAvatarSession:', error);
-    }
-  },
-);
+>('heygen/startAvatarSession', async ({ session_id, token }) => {
+  try {
+    await backendHeygenFetch('/sessions/start', token, {
+      method: 'POST',
+      body: JSON.stringify({
+        session_id,
+        avatar_id: avatarID,
+        script: {
+          type: 'text',
+          text: "Hello! Welcome to MyQ Golf Academy. I'm your AI golf coach, here to help you improve your game.",
+        },
+      }),
+    });
+  } catch (error) {
+    console.error('[heygenSlice] startAvatarSession:', error);
+  }
+});
 
 /**
  * 🔌 Connect to LiveKit

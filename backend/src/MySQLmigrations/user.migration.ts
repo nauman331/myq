@@ -19,18 +19,4 @@ export async function userMigration() {
       updatedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
     )
   `);
-
-  // Add column to existing tables that were created before this migration
-  // (ADD COLUMN IF NOT EXISTS is not supported in all MySQL versions)
-  const [cols] = await pool.query(
-    `SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
-     WHERE TABLE_SCHEMA = DATABASE()
-       AND TABLE_NAME = 'users'
-       AND COLUMN_NAME = 'heygenSessionCount'`,
-  );
-  if (Array.isArray(cols) && (cols as any[]).length === 0) {
-    await pool.query(
-      `ALTER TABLE users ADD COLUMN heygenSessionCount INT DEFAULT 0`,
-    );
-  }
 }

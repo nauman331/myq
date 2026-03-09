@@ -20,7 +20,6 @@ type ResultScreenRouteProp = RouteProp<
 const ResultScreen: React.FC = () => {
   const navigation = useNavigation();
   const route = useRoute<ResultScreenRouteProp>();
-  const [loading, setLoading] = useState<boolean>(false);
   const { result } = route.params;
   return (
     <SafeAreaView className="flex-1 bg-white">
