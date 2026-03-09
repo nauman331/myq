@@ -7,9 +7,11 @@ import {
   Alert,
 } from 'react-native';
 import Video from 'react-native-video';
-import { heygenVideoAPIkey } from '../utils/exports';
+import { apiURL } from '../utils/exports';
+import { useSelector } from 'react-redux';
+import type { RootState } from '../store/store';
 
-const BASE_URL = 'https://api.heygen.com';
+const BACKEND_HEYGEN = `${apiURL}/api/v1/heygen`;
 
 type CreateVideoResponse = {
   data: {
@@ -30,6 +32,7 @@ const HeygenTextToVideo: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const pollingRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const token = useSelector((state: RootState) => state.auth.token);
 
   const clearPolling = () => {
     if (pollingRef.current) {
@@ -47,11 +50,11 @@ const HeygenTextToVideo: React.FC = () => {
       setLoading(true);
       setVideoUrl(null);
 
-      const response = await fetch(`${BASE_URL}/v2/video/generate`, {
+      const response = await fetch(`${BACKEND_HEYGEN}/video/generate`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-Api-Key': heygenVideoAPIkey,
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
           video_inputs: [
@@ -107,10 +110,10 @@ const HeygenTextToVideo: React.FC = () => {
     pollingRef.current = setInterval(async () => {
       try {
         const response = await fetch(
-          `${BASE_URL}/v1/video_status.get?video_id=${videoId}`,
+          `${BACKEND_HEYGEN}/video/status/${videoId}`,
           {
             headers: {
-              'X-Api-Key': heygenVideoAPIkey,
+              Authorization: `Bearer ${token}`,
             },
           },
         );

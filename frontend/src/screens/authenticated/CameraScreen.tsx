@@ -11,7 +11,9 @@ import {
   useFocusEffect,
 } from '@react-navigation/native';
 import RNFS from 'react-native-fs';
-import { openAIAPIKey } from '../../utils/exports';
+import { apiURL } from '../../utils/exports';
+import { useSelector } from 'react-redux';
+import type { RootState } from '../../store/store';
 import { ALERT_TYPE, Toast } from 'react-native-alert-notification';
 import ImageResizer from '@bam.tech/react-native-image-resizer';
 import { golfCoachPrompt } from '../../utils/prompts';
@@ -25,6 +27,7 @@ const CameraScreen = () => {
   const isFocused = useIsFocused();
   const appState = useRef(AppState.currentState);
   const [isAppActive, setIsAppActive] = useState(appState.current === 'active');
+  const token = useSelector((state: RootState) => state.auth.token);
 
   const device = useCameraDevice('back');
   const cameraRef = useRef<Camera>(null);
@@ -192,20 +195,14 @@ const CameraScreen = () => {
         },
       ];
 
-      const response = await fetch(
-        'https://api.openai.com/v1/chat/completions',
-        {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${openAIAPIKey}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            model: 'gpt-4o',
-            messages: messages,
-          }),
+      const response = await fetch(`${apiURL}/api/v1/heygen/analyze-swing`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
         },
-      );
+        body: JSON.stringify({ messages }),
+      });
 
       const result = await response.json();
       console.log(result);

@@ -159,7 +159,11 @@ const MyQUpgradeScreen: React.FC<{ navigation?: any }> = ({ navigation }) => {
           text: 'Continue',
           onPress: () => {
             // Replace 'NextScreenName' with the actual route you want to go to
-            navigation?.navigate('SpeakScreen');
+            // navigation?.navigate('SpeakScreen');
+            navigation?.navigate('Result', {
+              result:
+                'A highly realistic, professional golf coach standing on a lush, sunny golf course. He is holding a golf club and looking directly at the camera, gesturing warmly as if teaching a lesson. He is wearing a high-quality athletic polo shirt and a classic golf cap. The word "myq" is clearly written as a logo on both the front of his cap and the left breast of his polo shirt. Bright, natural daylight, 4k resolution, cinematic focus',
+            });
           },
         },
       ],

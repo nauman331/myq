@@ -1,9 +1,9 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import { Room, RoomEvent, Track } from 'livekit-client';
 import { AudioSession } from '@livekit/react-native';
-import { heygenAPIkey } from '../../utils/exports';
-import { avatarID, femaleavatarID } from '../../utils/exports';
+import { apiURL, avatarID, femaleavatarID } from '../../utils/exports';
 import '../../utils/polyfills';
+import type { RootState } from '../store';
 
 /* -------------------------------------------------------------------------- */
 /*                                    Types                                   */
@@ -24,7 +24,7 @@ interface HeygenState {
 /*                                 Constants                                  */
 /* -------------------------------------------------------------------------- */
 
-const HEYGEN_BASE = 'https://api.heygen.com/v1';
+const BACKEND_HEYGEN = `${apiURL}/api/v1/heygen`;
 
 /* -------------------------------------------------------------------------- */
 /*                               Initial State                                */
@@ -58,16 +58,16 @@ let speakingTimeoutRef: ReturnType<typeof setTimeout> | null = null;
 const sleep = (ms: number): Promise<void> =>
   new Promise(resolve => setTimeout(resolve, ms));
 
-const heygenFetch = async <T = any>(
-  url: string,
+const backendHeygenFetch = async <T = any>(
+  path: string,
+  token: string | null,
   options?: RequestInit,
 ): Promise<T> => {
-  const res = await fetch(url, {
+  const res = await fetch(`${BACKEND_HEYGEN}${path}`, {
     ...options,
     headers: {
-      accept: 'application/json',
-      'x-api-key': heygenAPIkey,
       'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(options?.headers || {}),
     },
   });
@@ -75,7 +75,7 @@ const heygenFetch = async <T = any>(
   const data = await res.json();
 
   if (!res.ok || data?.code !== 100) {
-    throw new Error(data?.message || 'HeyGen API error');
+    throw new Error(data?.message || 'HeyGen proxy error');
   }
 
   return data;
@@ -115,9 +115,10 @@ export const initializeHeygenSession = createAsyncThunk<
  */
 export const forceCloseAllSessions = createAsyncThunk<void, void>(
   'heygen/forceCloseAllSessions',
-  async () => {
+  async (_, { getState }) => {
     try {
-      const res = await heygenFetch<any>(`${HEYGEN_BASE}/streaming.list`, {
+      const token = (getState() as RootState).auth.token;
+      const res = await backendHeygenFetch<any>('/sessions/list', token, {
         method: 'GET',
       });
 
@@ -126,7 +127,7 @@ export const forceCloseAllSessions = createAsyncThunk<void, void>(
       for (const session of sessions) {
         if (session.status !== 'closed') {
           try {
-            await heygenFetch(`${HEYGEN_BASE}/streaming.stop`, {
+            await backendHeygenFetch('/sessions/stop', token, {
               method: 'POST',
               body: JSON.stringify({ session_id: session.session_id }),
             });
@@ -151,7 +152,7 @@ export const createAvatarSession: any = createAsyncThunk<
   { rejectValue: string }
 >(
   'heygen/createAvatarSession',
-  async (selectedCoach, { dispatch, rejectWithValue }) => {
+  async (selectedCoach, { dispatch, rejectWithValue, getState }) => {
     try {
       cleanupLiveKitRoom();
 
@@ -161,7 +162,9 @@ export const createAvatarSession: any = createAsyncThunk<
         chosenAvatarId = femaleavatarID;
       }
 
-      const res = await heygenFetch<any>(`${HEYGEN_BASE}/streaming.new`, {
+      const token = (getState() as RootState).auth.token;
+
+      const res = await backendHeygenFetch<any>('/sessions/new', token, {
         method: 'POST',
         body: JSON.stringify({
           avatar_id: chosenAvatarId,
@@ -180,7 +183,7 @@ export const createAvatarSession: any = createAsyncThunk<
       accessTokenRef = access_token;
       urlRef = url;
 
-      await dispatch(startAvatarSession(session_id)).unwrap();
+      await dispatch(startAvatarSession({ session_id, token })).unwrap();
       await dispatch(
         connectToLiveKit({ url, token: access_token, session_id }),
       ).unwrap();
@@ -206,11 +209,14 @@ export const createAvatarSession: any = createAsyncThunk<
 /**
  * ▶️ Start avatar speech stream
  */
-export const startAvatarSession = createAsyncThunk<void, string>(
+export const startAvatarSession = createAsyncThunk<
+  void,
+  { session_id: string; token: string | null }
+>(
   'heygen/startAvatarSession',
-  async (session_id: string) => {
+  async ({ session_id, token }) => {
     try {
-      await heygenFetch(`${HEYGEN_BASE}/streaming.start`, {
+      await backendHeygenFetch('/sessions/start', token, {
         method: 'POST',
         body: JSON.stringify({
           session_id,
@@ -290,11 +296,13 @@ export const sendInitialGreeting = createAsyncThunk<void, string>(
       dispatch(setIsAvatarSpeaking(true));
       dispatch(setCanUserSpeak(false));
 
+      const state = getState() as RootState;
+      const token = state.auth.token;
       const text =
-        (getState() as { heygen: HeygenState }).heygen.dynamicText ||
+        state.heygen.dynamicText ||
         "Hello! Welcome to MyQ Golf Academy. I'm your AI golf coach, here to help you improve your game. Please say 'open camera' or 'I am ready' to start recording when you are ready.";
 
-      await heygenFetch(`${HEYGEN_BASE}/streaming.task`, {
+      await backendHeygenFetch('/sessions/task', token, {
         method: 'POST',
         body: JSON.stringify({ session_id, text }),
       });
@@ -320,7 +328,8 @@ export const sendInitialGreeting = createAsyncThunk<void, string>(
 export const sendTextToAvatarSession = createAsyncThunk<void, string>(
   'heygen/sendTextToAvatarSession',
   async (text: string, { getState, dispatch }) => {
-    const { sessionId } = (getState() as { heygen: HeygenState }).heygen;
+    const state = getState() as RootState;
+    const { sessionId } = state.heygen;
     if (!sessionId) return;
 
     try {
@@ -329,7 +338,7 @@ export const sendTextToAvatarSession = createAsyncThunk<void, string>(
       dispatch(setIsAvatarSpeaking(true));
       dispatch(setCanUserSpeak(false));
 
-      await heygenFetch(`${HEYGEN_BASE}/streaming.task`, {
+      await backendHeygenFetch('/sessions/task', state.auth.token, {
         method: 'POST',
         body: JSON.stringify({ session_id: sessionId, text }),
       });
@@ -355,11 +364,12 @@ export const sendTextToAvatarSession = createAsyncThunk<void, string>(
 export const stopHeygenSession = createAsyncThunk<void, void>(
   'heygen/stopHeygenSession',
   async (_, { getState }) => {
-    const { sessionId } = (getState() as { heygen: HeygenState }).heygen;
+    const state = getState() as RootState;
+    const { sessionId } = state.heygen;
     if (!sessionId) return;
 
     try {
-      await heygenFetch(`${HEYGEN_BASE}/streaming.stop`, {
+      await backendHeygenFetch('/sessions/stop', state.auth.token, {
         method: 'POST',
         body: JSON.stringify({ session_id: sessionId }),
       });

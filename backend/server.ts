@@ -5,11 +5,13 @@ const app: Express = express();
 const PORT = Number(process.env.PORT);
 import { connectDB } from "./src/config/connectDB.ts";
 import authRoutes from "./src/routes/user.routes.ts";
+import heygenRoutes from "./src/routes/heygen.routes.ts";
 
-app.use(express.json({ limit: "10mb" }));
-app.use(express.urlencoded({ extended: true, limit: "10mb" }));
+app.use(express.json({ limit: "50mb" }));
+app.use(express.urlencoded({ extended: true, limit: "50mb" }));
 
 app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/heygen", heygenRoutes);
 
 app.get("/", (req, res) => {
   res.json({ msg: "Routes Working Perfectly" });
